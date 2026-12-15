@@ -2,25 +2,34 @@
 import json, wave
 import numpy as np
 
-SR = 44100; DUR = 35.2; FPS = 30
+SR = 44100; FPS = 30
 rng = np.random.default_rng(11)
 
 def load(p):
     w = wave.open(p)
     return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
 
-START = dict(m1=0.35, b1=3.3, b2=5.5, m2=10.9, s1=12.2, p1=17.9, m3=21.75, b3=22.7,
-             d1=24.8, m4=27.8, b4=29.8, s2=30.8)
+import subprocess
+def dur(i): return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'vo/{i}.wav']))
+START={}; EV={}; T=[0.0]
+def say(i,gap=0.5):
+    T[0]+=gap; START[i]=round(T[0],2); T[0]+=dur(i)
+say('m1',0.5); say('b1',0.6); say('m2',0.6); say('b2',0.6); say('s1',0.7)
+EV['switch']=round(T[0]+0.3,2); say('p1',1.3)
+say('m3',0.6); say('b3',0.4)
+EV['plant']=round(T[0]+0.4,2); EV['click']=round(T[0]+1.15,2); say('d1',2.0)
+EV['snore']=round(T[0]+0.2,2); say('m4',1.6); EV['streak']=round(T[0]+0.15,2)
+say('s2',1.1); say('b4',0.5); EV['sting']=round(T[0]+0.6,2)
+DUR=round(T[0]+4.2,2)
+print('DUR',DUR,EV)
 CH = {}
 for line in open('lines.tsv'):
     i, c, txt = line.rstrip('\n').split('\t'); CH[i] = (c, txt)
-
 N = int(SR * DUR)
 vo = np.zeros(N); music = np.zeros(N); sfx = np.zeros(N)
 def put(buf, x, t, g=1.0):
     a = int(t * SR); b = min(len(buf), a + len(x))
     if b > a: buf[a:b] += x[:b - a] * g
-
 lines = []
 for i, t in START.items():
     x = load(f'vo/{i}.wav'); x = x / (np.abs(x).max() + 1e-9) * 0.9
@@ -30,7 +39,6 @@ for i, t in START.items():
     m = max(env) or 1
     lines.append(dict(id=i, ch=CH[i][0], text=CH[i][1], start=t, dur=len(x) / SR,
                       env=[round(min(1, e / m * 1.4), 2) for e in env]))
-
 def tt(d): return np.arange(int(d * SR)) / SR
 def adsr(n, a=0.01, r=0.1):
     e = np.ones(n); na = max(1, int(a * SR)); nr = max(1, int(r * SR))
@@ -79,22 +87,21 @@ def glitch(d=0.4):
     return lowpass(x.astype(float), 3) * 0.08
 def dun(): return sum(np.sign(np.sin(2 * np.pi * f * tt(.6))) for f in (110, 131)) / 2 * np.exp(-tt(.6) * 4) * .25
 
+st=lambda i:START[i]
+en=lambda i:START[i]+dur(i)
 put(sfx, ring(), 0.0); put(sfx, whoosh(), 0.0)
-put(sfx, thump(70), 3.2, 1.0); put(sfx, click(), 3.22); put(sfx, airhorn(), 3.25); put(sfx, splash(), 3.35, .7)
-for t in (6.7, 8.0, 9.3): put(sfx, whoosh(.2), t - .1, .7)
-put(sfx, splash(), 8.05, .5)
-put(sfx, whoosh(.35), 10.75, .8)
-put(sfx, callwait(), 17.35)
-put(sfx, glitch(.5), 17.85); put(sfx, glitch(.3), 20.0, .7)
-put(sfx, whoosh(.3), 21.55, .8)
-put(sfx, whoosh(.6), 23.5, .7); put(sfx, thump(55, .4), 24.25, .8); put(sfx, click(), 24.3, 1.2); put(sfx, dialtone(), 24.35)
-put(sfx, snore(), 25.9, .9)
-put(sfx, doorbell(), 27.55)
-for k in range(8): put(sfx, tick(), 28.95 + k * .05)
-put(sfx, dings(), 29.4); put(sfx, airhorn(), 29.8, .6)
-put(sfx, whoosh(.4), 32.8, .8); put(sfx, dings(), 33.0, .8)
-
-# ---- lo-fi music ----
+put(sfx, thump(70), st('b1')-.2); put(sfx, click(), st('b1')-.18)
+put(sfx, whoosh(.3), st('m2')-.35, .6); put(sfx, whoosh(.3), st('b2')-.35, .6)
+put(sfx, whoosh(.4), st('s1')-.45, .5)
+put(sfx, callwait(), EV['switch'])
+put(sfx, glitch(.4), st('p1')-.2, .8)
+put(sfx, whoosh(.3), st('m3')-.35, .6)
+put(sfx, whoosh(.6), EV['plant'], .6); put(sfx, thump(55,.4), EV['click']-.05, .7); put(sfx, click(), EV['click'], 1.1); put(sfx, dialtone(), EV['click']+.05)
+put(sfx, snore(), EV['snore'], .8)
+put(sfx, doorbell(), st('m4')-.4)
+for k in range(8): put(sfx, tick(), EV['streak']+k*.05)
+put(sfx, dings(), EV['streak']+.45)
+put(sfx, whoosh(.4), EV['sting']-.1, .7); put(sfx, dings(), EV['sting']+.1, .6)
 def ep(f, d, g=.2):  # electric piano
     t = tt(d); x = (np.sin(2 * np.pi * f * t) + .35 * np.sin(2 * np.pi * 2 * f * t) + .1 * np.sin(2 * np.pi * 3 * f * t))
     return x * np.exp(-t * 2.2) * (1 + .15 * np.sin(2 * np.pi * 5 * t)) * g
@@ -117,27 +124,25 @@ def groove(t0, t1, bpm, gain=1.0, drums=True):
             put(music, hat(), t + (b / 2 * .12 if k % 2 else 0), gain * (.7 if k % 2 else 1))
         t += b / 2; k += 1
 
-groove(0.0, 3.2, 90, .7)
-groove(3.3, 10.8, 124, 1.0)
-groove(10.9, 12.1, 90, .6)
 def pad(fs, d):
     t = tt(d); x = sum(np.sin(2 * np.pi * f * t) + .3 * np.sin(2 * np.pi * 2 * f * t) for f in fs)
     return x / len(fs) * adsr(len(t), .9, .9) * .35
-put(music, pad([nh(n) for n in (53, 57, 60, 64)], 5.4), 12.1, .8)
-for a, n in [(12.4, 76), (14.0, 79), (15.6, 72)]: put(music, ep(nh(n), 1.6, .15), a, 1)
-groove(17.9, 21.6, 70, .45)  # woozy under Puff
-groove(21.65, 23.45, 100, .8)
-groove(27.6, 29.7, 100, .7, drums=False)
-groove(29.75, 32.8, 112, 1.0)
-for j, n in enumerate([72, 76, 79, 84]): put(music, ep(nh(n), 2.0, .2), 32.9 + j * .08, 1)
-put(music, pad([nh(n) for n in (48, 55, 60, 64, 67)], 2.4), 32.85, .8)
+groove(0.0, st('b1')-.2, 84, .55, drums=False)
+groove(st('b1')-.2, en('b2')+.3, 92, .7)
+put(music, pad([nh(n) for n in (53, 57, 60, 64)], en('s1')-st('s1')+1.2), st('s1')-.4, .7)
+groove(st('p1')-.3, st('m3')-.3, 70, .35, drums=False)
+groove(st('m3')-.3, EV['plant'], 92, .55)
+for j, n in enumerate([79, 76, 72, 76, 74, 71, 67, 72]): put(music, ep(nh(n), 1.2, .12), EV['click']+.4+j*.45, 1)
+groove(st('m4')-.4, EV['sting'], 96, .6)
+for j, n in enumerate([72, 76, 79, 84]): put(music, ep(nh(n), 2.4, .2), EV['sting']+j*.08, 1)
+put(music, pad([nh(n) for n in (48, 55, 60, 64, 67)], 3.6), EV['sting'], .8)
 
 venv = lowpass(np.abs(vo), 4000) * 8
-duck = 1 - .6 * np.clip(venv, 0, 1)
-mix = vo * .95 + sfx * .85 + music * duck * .38
+duck = 1 - .75 * np.clip(venv, 0, 1)
+mix = vo * .95 + sfx * .7 + music * duck * .3
 fade = np.ones(N); fade[-int(.5 * SR):] = np.linspace(1, 0, int(.5 * SR)); mix *= fade
 mix = np.tanh(mix * 1.1) * .92
 with wave.open('soundtrack.wav', 'w') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
-open('timeline.js', 'w').write('window.TL=' + json.dumps(dict(dur=DUR, fps=FPS, lines=lines)) + ';')
+open('timeline.js', 'w').write('window.TL=' + json.dumps(dict(dur=DUR, fps=FPS, lines=lines, ev=EV)) + ';')
 for L in lines: print(L['id'], L['start'], round(L['start'] + L['dur'], 2))

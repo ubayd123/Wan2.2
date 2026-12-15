@@ -1,12 +1,12 @@
-m1	maya	I'm at the shop counter, holding a vape. Talk me down!
-b1	buzz	PUT IT DOWN! Step away from the mango ice!
-b2	buzz	Three PM slump? Energy inhaler! Herbal aroma, big breath, instant reset! No nicotine. No vapour. Nothing hooking you into the next one!
-m2	maya	But I just need a break!
-s1	sage	Take the break... just not the vape. Slow breath in... and out. The urge peaks... then it passes.
-p1	puff	Hiii Maya... it's me, Mango Ice... I'm on three percent... buy me?
-m3	maya	He sounds terrible.
-b3	buzz	He IS terrible!
-d1	dozy	No calls... after bedtime...
-m4	maya	Vape's back on the shelf. Day twelve!
-b4	buzz	Streak! Alive!
-s2	sage	Same break. New ritual.
+m1	maya	Hi, it's Maya. I'm on my afternoon break, standing at the shop counter, and I'm about to buy a vape. I'm twelve days in. Please help.
+b1	buzz	Maya, put it back on the shelf for one minute and just talk to us. You can always decide after.
+m2	maya	Okay. It's back on the shelf. Every afternoon around three, I just crash, and the vape is how I get through it.
+b2	buzz	That afternoon dip is real. But the vape doesn't solve it. The nicotine just keeps you coming back for the next one. When the slump hits, take out your Energy inhaler instead, and take a slow, deep breath of the herbal aroma. You still get your break, without the nicotine or the vapour.
+s1	sage	And the urge itself won't last. It builds, it peaks, and then it fades. Step outside, breathe in slowly through the inhaler, and breathe out slowly. Give it a few minutes before you decide anything.
+p1	puff	Maya, it's Puff. Remember me? Mango ice. Just one more.
+m3	maya	Honestly, hearing that just makes me feel worse.
+b3	buzz	That's the craving talking. You don't owe it anything.
+d1	dozy	Sorry. I think I just hung up on him. I was resting my eyes for a...
+m4	maya	Okay. I'm walking out of the shop. Day twelve is still going.
+s2	sage	Well done, Maya. Next time three o'clock comes around, you already know what to reach for.
+b4	buzz	Call us tomorrow and tell us how it went.

@@ -21,6 +21,13 @@ The main takeaway is always: swapping cigarettes or vapes for our herbal aroma i
 - **Captions:** punchy on-screen captions for key quotes about the inhaler benefits and the quit angle.
 - **Topics:** a fresh angle every episode; the format stays the same.
 
+## Dialogue & tone rules (from user feedback, permanent)
+- Speech must be clear and easy to understand. Nobody rushes. Normal, unhurried speaking pace, including Buzz.
+- Talk seriously and conversationally, like a real podcast giving real advice. No rhymes, slogans or catchphrase taglines.
+- Character personality shows through attitude and small moments (Buzz's energy, Sage's calm, Dozy dozing), not gimmicky lines.
+- Captions show full sentences that stay on screen long enough to read, with the speaker's name. No fast word-by-word flashing.
+- Length follows the conversation (roughly 60–90 s is fine). Don't cut words to hit 30 s.
+
 ## Episode output
 Every episode gets a title and episode number, then:
 1. Concept, and why it's fresh
@@ -28,7 +35,7 @@ Every episode gets a title and episode number, then:
 3. Animation, sound and effects direction
 
 End by asking what's next.
-- Length: 15–30 seconds unless specified. Tone: witty, punchy, character-driven.
+- Tone: clear, serious, conversational, with light character humour.
 
 ## Claims guardrails
 OK to say: a habit/ritual swap, something to do with your hands and breath, clean herbal aroma, no nicotine/smoke/ash/vapour/battery, a smarter choice for the moments you'd reach for one, part of your quit plan.
