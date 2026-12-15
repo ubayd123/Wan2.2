@@ -41,6 +41,6 @@ THE FRESH AIR SHOW (neon sign on the desk)
 | # | Title | Moment | Guest / caller | Twist | Status |
 |---|---|---|---|---|---|
 | 01 | Keep the Coffee, Ditch the Cig | Morning coffee craving | Ciggy (studio guest) | The anonymous confession was signed "C": it was Ciggy's own | Script |
-| 02 | The 3 PM Craving Emergency | Work-break vape urge (call-in) | Caller "Maya" + Puff on Line 2 | Dozy falls asleep on the switchboard and hangs up on Puff | Script |
+| 02 | The 3 PM Craving Emergency | Work-break vape urge (call-in) | Caller "Maya" + Puff on Line 2 | Dozy falls asleep on the switchboard and hangs up on Puff | Video: `ep02_3pm_craving_emergency.mp4` |
 
 Scrapped (not canon): "Smoke Break Hijack" rooftop sketch, `ep01_smoke_break_hijack.mp4`.
