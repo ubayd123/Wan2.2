@@ -49,5 +49,6 @@ THE FRESH AIR SHOW (neon sign on the desk)
 |---|---|---|---|---|---|
 | 01 | Keep the Coffee, Ditch the Cig | Morning coffee craving | Ciggy (studio guest) | The anonymous confession was signed "C": it was Ciggy's own | Script |
 | 02 | The 3 PM Craving Emergency | Work-break vape urge (call-in) | Caller "Maya" + Puff on Line 2 | Dozy falls asleep on the switchboard and hangs up on Puff | Video: `ep02_3pm_craving_emergency.mp4` |
+| 03 | The Straight Talk Episode: Why Quit Right Now | No moment: hosts-only explainer (lungs, money, nicotine stress loop, product swap) | None (hosts only) | Dozy explains the Sleep inhaler and falls asleep mid-sentence | Script |
 
 Scrapped (not canon): "Smoke Break Hijack" rooftop sketch, `ep01_smoke_break_hijack.mp4`.
