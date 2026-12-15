@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden}svg{display:block}</style>
+<script src="timeline.js"></script>
+<script src="charlib.js"></script>
+</head><body>
+<svg id="v" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const EMO='Inter, "Noto Color Emoji"';
+const DEFS2=DEFS.replace('</defs>',`
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5534"/><stop offset="1" stop-color="#4e2d1a"/></linearGradient>
+<linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c38a5c"/><stop offset="1" stop-color="#9c6640"/></linearGradient>
+<radialGradient id="lampG"><stop offset="0" stop-color="#ffd59a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<radialGradient id="sageGlow"><stop offset="0" stop-color="#b79cff" stop-opacity=".55"/><stop offset="1" stop-color="#b79cff" stop-opacity="0"/></radialGradient>
+<linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a33"/><stop offset="1" stop-color="#120d1b"/></linearGradient>
+<linearGradient id="streakG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff4f5e"/></linearGradient>
+<filter id="glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".25"/></pattern>
+</defs>`);
+
+// ---------- studio pieces ----------
+const SC=.62, DESK=1250;
+const HOST={buzz:{x:220,y:1455},sage:{x:540,y:1455},dozy:{x:860,y:1405}};
+function phones(x,y,sc,w,top,cupY,pad,rot=0){
+  return `<g transform="translate(${x},${y}) scale(${sc}) rotate(${rot} 0 ${cupY})">
+   <path d="M${-w-8},${cupY} C${-w-30},${top} ${w+30},${top} ${w+8},${cupY}" stroke="#2c2b33" stroke-width="18" fill="none" stroke-linecap="round"/>
+   <path d="M${-w-8},${cupY} C${-w-30},${top} ${w+30},${top} ${w+8},${cupY}" stroke="#4a4955" stroke-width="6" fill="none" stroke-linecap="round" transform="translate(0,-4)"/>
+   ${[-1,1].map(d=>`<rect x="${d<0?-w-34:w-10}" y="${cupY-62}" width="44" height="124" rx="20" fill="#34333c" stroke="#1d1c22" stroke-width="4"/><rect x="${d<0?-w-28:w-4}" y="${cupY-44}" width="10" height="88" rx="5" fill="${pad}"/>`).join('')}</g>`;
+}
+function mic(cx,cy,rot,live){
+  return `<g transform="translate(${cx},${cy}) rotate(${rot})">
+   <path d="M0,-70 L60,-260 L150,-520" stroke="#26252b" stroke-width="12" fill="none" stroke-linejoin="round"/>
+   <circle cx="60" cy="-260" r="10" fill="#3a3942"/>
+   <rect x="-34" y="-80" width="68" height="150" rx="34" fill="#2f2e36" stroke="#17161b" stroke-width="5"/>
+   ${[-50,-25,0,25,50].map(y=>`<path d="M-28,${y} H28" stroke="#4d4c57" stroke-width="5"/>`).join('')}
+   <rect x="-38" y="-6" width="76" height="16" rx="6" fill="${live?'#ff5b6e':'#55545f'}"/></g>`;
+}
+function studioBack(t){
+  let o=`<rect x="-400" y="-400" width="1900" height="1700" fill="#3a271f"/>`;
+  for(let x=-400;x<1500;x+=38) o+=`<rect x="${x}" y="-400" width="26" height="1700" fill="#5b3a29"/><rect x="${x}" y="-400" width="4" height="1700" fill="#74503a"/>`;
+  const foam=(x0,y0,w,h)=>{let f=`<rect x="${x0-10}" y="${y0-10}" width="${w+20}" height="${h+20}" rx="10" fill="#14292b"/>`;
+    for(let y=y0;y<y0+h;y+=46)for(let x=x0;x<x0+w;x+=46)f+=`<rect x="${x+3}" y="${y+3}" width="40" height="40" rx="4" fill="${((x+y)/46)%2?'#22474b':'#1b3b3f'}"/><path d="M${x+3},${y+43} L${x+23},${y+3} L${x+43},${y+43}" fill="#285257" opacity=".6"/>`;return f};
+  o+=foam(-120,640,300,440)+foam(900,640,300,440);
+  // pendant lamps
+  o+=[150,930].map(x=>`<circle cx="${x}" cy="210" r="330" fill="url(#lampG)"/><path d="M${x},-400 V150" stroke="#222" stroke-width="5"/><path d="M${x-70},215 Q${x},120 ${x+70},215 Z" fill="#e0a545" stroke="#9b6c22" stroke-width="5"/><ellipse cx="${x}" cy="215" rx="40" ry="10" fill="#fff3c9"/>`).join('');
+  // ON AIR
+  const on=.85+.15*S(t*6);
+  o+=`<rect x="410" y="150" width="260" height="92" rx="16" fill="#1a1112" stroke="#3a2224" stroke-width="6"/>
+   <text x="540" y="214" font-family="Inter" font-weight="900" font-size="54" letter-spacing="6" fill="#ff4b5c" text-anchor="middle" filter="url(#glow)" opacity="${on}">ON AIR</text>`;
+  // neon sign
+  const flick=(t%4.3>4.15)?.5:1;
+  o+=`<rect x="170" y="300" width="740" height="290" rx="36" fill="#1c1418" opacity=".55"/>
+   <g filter="url(#glow)" opacity="${flick}"><text x="540" y="415" font-family="Inter" font-weight="900" font-size="84" fill="#ffd0e8" stroke="#ff5fae" stroke-width="5" paint-order="stroke" text-anchor="middle" letter-spacing="3">THE FRESH AIR</text>
+   <text x="540" y="535" font-family="Inter" font-weight="900" font-size="110" fill="#d8fff8" stroke="#3fe6cc" stroke-width="6" paint-order="stroke" text-anchor="middle" letter-spacing="14">SHOW</text></g>
+   <path d="M245,560 q30,-30 60,0 t60,0" stroke="#b9ff8f" stroke-width="7" fill="none" filter="url(#glow)"/>`;
+  return o;
+}
+function studioDesk(t,st){
+  let o=`<rect x="-400" y="${DESK+10}" width="1900" height="1100" fill="url(#wood)"/>
+   <rect x="-400" y="${DESK-14}" width="1900" height="34" rx="10" fill="url(#deskTop)"/>
+   <rect x="-400" y="${DESK+48}" width="1900" height="8" fill="#ff5fae" filter="url(#glow)" opacity=".9"/>`;
+  for(let x=-400;x<1500;x+=120) o+=`<rect x="${x}" y="${DESK+70}" width="4" height="1000" fill="#3e2414" opacity=".5"/>`;
+  // espresso stack
+  o+=[0,1,2].map(i=>`<g transform="translate(${40+i*4},${DESK-8-i*34})"><path d="M-30,-34 L30,-34 L22,0 L-22,0Z" fill="#fff" stroke="#cfcac0" stroke-width="4"/><path d="M28,-26 q18,2 12,16 q-4,8 -16,6" stroke="#cfcac0" stroke-width="5" fill="none"/></g>`).join('');
+  // big CALL button
+  const pressed=st.btn||0;
+  o+=`<g transform="translate(118,${DESK})"><rect x="-58" y="-26" width="116" height="34" rx="10" fill="#26252b"/><ellipse cx="0" cy="${-24+12*pressed}" rx="44" ry="18" fill="#ff4b5c" stroke="#a51d2b" stroke-width="4"/><text x="0" y="${-17+12*pressed}" font-family="Inter" font-weight="900" font-size="18" fill="#fff" text-anchor="middle">CALL</text></g>`;
+  // lavender vase
+  o+=`<g transform="translate(380,${DESK})"><path d="M-26,0 Q-34,-50 -16,-70 L16,-70 Q34,-50 26,0Z" fill="#c8b8ef" stroke="#8a74c9" stroke-width="4"/>${lavender(-6,-70,-12,.45)}${lavender(8,-70,14,.42)}</g>`;
+  // switchboard
+  const L1=st.l1||0, L2=st.l2||0;
+  o+=`<g transform="translate(860,${DESK})"><path d="M-80,0 L-66,-70 L66,-70 L80,0Z" fill="#c9b48e" stroke="#6b5b3f" stroke-width="5"/>
+   <text x="0" y="-48" font-family="Inter" font-weight="800" font-size="15" fill="#4a3d2a" text-anchor="middle" letter-spacing="2">CALL-IN LINES</text>
+   ${[[-34,'1',L1],[34,'2',L2]].map(([x,n,s])=>`<circle cx="${x}" cy="-20" r="17" fill="${s===2?'#ff4b5c':(s===1?'#4dff9a':'#3b3530')}" stroke="#2a241e" stroke-width="4"/>${s?`<circle cx="${x}" cy="-20" r="26" fill="${s===2?'#ff4b5c':'#4dff9a'}" opacity=".35"/>`:''}<text x="${x}" y="-1" font-family="Inter" font-weight="800" font-size="13" fill="#4a3d2a" text-anchor="middle">L${n}</text>`).join('')}</g>`;
+  // moon lamp
+  o+=`<g transform="translate(1020,${DESK})"><circle cx="0" cy="-62" r="70" fill="#fff4b8" opacity=".25"/><circle cx="0" cy="-62" r="40" fill="#fff1a8"/><circle cx="-12" cy="-72" r="8" fill="#e8d784"/><circle cx="10" cy="-50" r="6" fill="#e8d784"/><rect x="-24" y="-20" width="48" height="20" rx="5" fill="#3b3a44"/></g>`;
+  return o;
+}
+
+// ---------- host states ----------
+function hosts(t,st){
+  let o='';
+  const H=HOST;
+  // Buzz
+  const b=st.buzz||{};
+  const bx=H.buzz.x, by=H.buzz.y+(b.bounce==null?-Math.abs(S(t*8))*6:b.bounce);
+  o+=Buzz({x:bx+(b.jit||0),y:by,sc:SC,t,mouth:talk('buzz',t),lookX:b.lookX||4,blink:(t%2.7<.12)?1:0,
+     handL:b.handL||{x:-150,y:-290},handR:b.handR||{x:185,y:-560},mini:b.mini,miniRot:b.miniRot||0,brow:b.brow==null?6:b.brow,lean:b.lean||0});
+  o+=phones(bx,by,SC,105,-1010,-620,'#ffd84a');
+  // Sage
+  const s=st.sage||{};
+  o+=Sage({x:H.sage.x,y:H.sage.y,sc:SC,t,mouth:talk('sage',t),lid:s.lid==null?.5+.08*S(t*.7):s.lid,handR:{x:150,y:-300}});
+  o+=phones(H.sage.x,H.sage.y,SC,105,-1010,-620,'#b9a2f2');
+  // Dozy
+  const d=st.dozy||{};
+  const plant=d.plant||0;
+  const dz=Dozy({x:0,y:0,sc:SC,t,mouth:talk('dozy',t),yawn:window.__yawn||0,eyes:d.eyes||0,pillow:false,noShadow:true});
+  const ph=phones(0,0,SC,90,-830,-470,'#7fe0cf',9);
+  o+=`<g transform="translate(${H.dozy.x},${H.dozy.y+(1-plant)*3*S(t*1.4)+30*plant}) rotate(${-12*plant+2*S(t*.9)*(1-plant)} 0 ${-300*SC})">${dz}<g transform="translate(${10*(1-plant)},${10*(1-plant)})">${ph}</g></g>`;
+  return o;
+}
+function mics(t){
+  return mic(HOST.buzz.x+122,1205,-22,talk('buzz',t)>.05)+mic(HOST.sage.x+122,1205,-18,talk('sage',t)>.05)+mic(HOST.dozy.x+108,1235,-14,talk('dozy',t)>.05);
+}
+function studio(t,st,cam){
+  let [cx,cy,z]=cam;
+  return `<g transform="translate(540,960) scale(${z}) translate(${-cx},${-cy})">${studioBack(t)}${st.sageGlow?`<circle cx="540" cy="1050" r="${st.sageGlow}" fill="url(#sageGlow)"/>`:''}${hosts(t,st)}${studioDesk(t,st)}${mics(t)}${st.fx||''}</g>`;
+}
+
+// ---------- call card ----------
+function waveBars(t,ch,cx,cy,w,h,n=28,col='#ff7ab8'){
+  const v=talk(ch,t); let o='';
+  for(let i=0;i<n;i++){const k=.35+.65*Math.abs(S(i*1.7+t*13)*C(i*.6+t*7));
+    const bh=8+h*v*k; o+=`<rect x="${cx-w/2+i*(w/n)}" y="${cy-bh/2}" width="${w/n*.6}" height="${bh}" rx="${w/n*.3}" fill="${col}"/>`;}
+  return o;
+}
+function callCard(t,t0,opts){
+  const u=eout(seg(t,t0,t0+.25)), shake=opts.shake&&t<t0+.7?10*S(t*80)*(1-seg(t,t0,t0+.7)):0;
+  const ringing=t<t0+.35;
+  let o=`<rect width="1080" height="1920" fill="url(#cardBg)"/>`;
+  o+=`<circle cx="200" cy="400" r="380" fill="#ff5fae" opacity=".10"/><circle cx="900" cy="1400" r="420" fill="#3fe6cc" opacity=".08"/>`;
+  const live=.6+.4*S(t*8);
+  o+=`<g transform="translate(${540+shake},960) scale(${.85+.15*u})" opacity="${u}">
+   <rect x="-440" y="-360" width="880" height="${opts.tall?760:700}" rx="56" fill="#2a2038" stroke="#ff5fae" stroke-width="5"/>
+   <rect x="-300" y="-410" width="600" height="84" rx="42" fill="#ff4b5c"/>
+   <text x="0" y="-354" font-family='${EMO}' font-weight="900" font-size="40" fill="#fff" text-anchor="middle" letter-spacing="3">📞 LINE 1 · LIVE CALL</text>
+   <circle cx="-260" cy="-180" r="100" fill="#ff9ac8"/><circle cx="-260" cy="-180" r="${ringing?100+30*((t*3)%1):100}" fill="none" stroke="#ff9ac8" stroke-width="6" opacity="${ringing?1-((t*3)%1):0}"/>
+   <text x="-260" y="-145" font-family="Inter" font-weight="900" font-size="100" fill="#2a2038" text-anchor="middle">M</text>
+   <text x="-120" y="-205" font-family="Inter" font-weight="900" font-size="88" fill="#fff">MAYA</text>
+   <text x="-118" y="-140" font-family='${EMO}' font-weight="600" font-size="38" fill="#d7c9ea">${opts.sub}</text>
+   ${waveBars(t,'maya',0,40,720,190)}
+   <circle cx="-330" cy="230" r="12" fill="#4dff9a" opacity="${live}"/><text x="-305" y="243" font-family="Inter" font-weight="800" font-size="34" fill="#4dff9a">ON AIR</text>
+   <text x="330" y="243" font-family="Inter" font-weight="700" font-size="34" fill="#a99bbd" text-anchor="end">${opts.clock}</text></g>`;
+  return o;
+}
+
+// ---------- Puff cutaway ----------
+function puffRoom(t){
+  const gl=(Math.floor(t*7)%5===0)?1:0;
+  let o=`<rect width="1080" height="1920" fill="#1a1224"/>
+   <rect x="620" y="260" width="360" height="460" rx="10" fill="#0e1a33" stroke="#2c2340" stroke-width="16"/>
+   <path d="M800,260 V720 M620,490 H980" stroke="#2c2340" stroke-width="10"/>
+   <circle cx="880" cy="350" r="40" fill="#f6edc2" opacity=".85"/><circle cx="868" cy="340" r="38" fill="#0e1a33"/>
+   ${[[680,320],[720,620],[930,560],[660,450]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff" opacity=".7"/>`).join('')}
+   <rect x="0" y="1650" width="1080" height="270" fill="#251a30"/>
+   <rect x="60" y="1420" width="260" height="240" rx="10" fill="#3a2a44"/><rect x="60" y="1400" width="260" height="30" rx="8" fill="#4a3756"/>
+   ${[[90,1370,'#ff7ab8',-10],[140,1385,'#7ad8ff',8],[190,1372,'#c2ff7a',-4],[240,1388,'#ffb36b',12],[118,1340,'#b98cff',20]].map(([x,y,c,r])=>`<g transform="translate(${x},${y}) rotate(${r})"><rect x="-14" y="-40" width="28" height="70" rx="10" fill="${c}"/><rect x="-9" y="-56" width="18" height="18" rx="4" fill="#333"/></g>`).join('')}
+   <circle cx="540" cy="1100" r="520" fill="#ff5fae" opacity=".06"/>`;
+  const jx=gl?14*S(t*90):0;
+  let p=Puff({x:540+jx,y:1880,sc:1.25,t,mouth:talk('puff',t),batt:1,battBlink:true,lash:true,smile:true,panic:1});
+  // phone in hand
+  p+=`<g transform="translate(${540+jx+165*1.25},${1880-330*1.25}) rotate(12) scale(1.25)"><rect x="-30" y="-58" width="60" height="110" rx="12" fill="#1d1c22" stroke="#555" stroke-width="4"/><rect x="-24" y="-48" width="48" height="84" rx="6" fill="#ff9ac8" opacity=".8"/></g>`;
+  o+=p;
+  o+=`<rect width="1080" height="1920" fill="url(#scan)"/>`;
+  if(gl) o+=`<rect width="1080" height="1920" fill="#ff3fa0" opacity=".12"/><rect x="0" y="${(t*997)%1800}" width="1080" height="60" fill="#ff9ac8" opacity=".18"/>`;
+  return o;
+}
+
+// ---------- timeline helpers ----------
+const LN={}; for(const L of TL.lines) LN[L.id]=L;
+const ST=id=>LN[id].start, EN=id=>LN[id].start+LN[id].dur, EV=TL.ev;
+
+// ---------- captions: full sentences, readable ----------
+const COL={buzz:'#ffd84a',sage:'#c9b4ff',dozy:'#8fe9db',puff:'#ff9ac8',maya:'#ffb3d6'};
+const NM={buzz:'BUZZ',sage:'SAGE',dozy:'DOZY',puff:'PUFF',maya:'MAYA (CALLER)'};
+function wrapW(txt,max){const w=txt.split(' ');const out=[];let cur='';for(const x of w){if((cur+' '+x).trim().length>max&&cur){out.push(cur.trim());cur=x}else cur+=' '+x}if(cur.trim())out.push(cur.trim());return out}
+function segs(L){
+  let parts=L.text.match(/[^.!?]+(\.\.\.|[.!?])?/g).map(x=>x.trim()).filter(Boolean);
+  const out=[];
+  for(const p of parts){ if(p.length<=58){out.push(p);continue}
+    const ws=p.split(' ');let best=null;
+    for(let i=1;i<ws.length;i++){const l=ws.slice(0,i).join(' ');if(/,$/.test(l)&&l.length>18&&l.length<58)best=i}
+    if(!best) best=Math.ceil(ws.length/2);
+    out.push(ws.slice(0,best).join(' ')); out.push(ws.slice(best).join(' '));
+  }
+  // merge very short pieces with the next
+  const m=[];for(const p of out){if(m.length&&m[m.length-1].length<14&&(m[m.length-1]+' '+p).length<=58)m[m.length-1]+=' '+p;else m.push(p)}
+  const tot=m.reduce((a,p)=>a+p.length+6,0);let acc=0;
+  return m.map(p=>{const s=L.start+L.dur*acc/tot;acc+=p.length+6;return {p,s}});
+}
+const SEG={};
+function captions(t){
+  let L=null;
+  for(const x of TL.lines) if(t>=x.start-.1&&t<=x.start+x.dur+.35) L=x;
+  if(!L) return '';
+  if(!SEG[L.id]) SEG[L.id]=segs(L);
+  let c=SEG[L.id][0]; for(const k of SEG[L.id]) if(t>=k.s-.05) c=k;
+  const lines=wrapW(c.p,26), fs=60, lh=74, y0=1400;
+  const h=lines.length*lh+90, u=eout(seg(t,c.s-.05,c.s+.12));
+  let o=`<g opacity="${.4+.6*u}"><rect x="70" y="${y0}" width="940" height="${h}" rx="30" fill="#0d0a12" opacity=".72"/>
+   <text x="110" y="${y0+50}" font-family="Inter" font-weight="800" font-size="30" letter-spacing="3" fill="${COL[L.ch]}">${NM[L.ch]}</text>`;
+  lines.forEach((l,i)=>{o+=`<text x="110" y="${y0+112+i*lh}" font-family="Inter" font-weight="800" font-size="${fs}" fill="#fff">${l.replace(/&/g,'&amp;')}</text>`});
+  return o+'</g>';
+}
+// ---------- info panels ----------
+function miniInh(x,y,grad,stroke,label,rot=0,sc=1){
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})"><rect x="-16" y="-62" width="32" height="80" rx="15" fill="url(#${grad})" stroke="${stroke}" stroke-width="3"/><rect x="-13" y="-84" width="26" height="24" rx="5" fill="#eef1f3" stroke="#c9d0d6" stroke-width="2"/><text x="0" y="-20" transform="rotate(90 0 -20)" font-family="Inter" font-weight="900" font-size="11" fill="#fff" text-anchor="middle">${label}</text></g>`;
+}
+function panel(t,a,b,title,col,body){
+  if(t<a||t>b) return '';
+  const u=eout(seg(t,a,a+.3)), out=1-seg(t,b-.2,b);
+  return `<g opacity="${u*out}" transform="translate(540,${300+30*(1-u)}) scale(${.92+.08*u})">
+   <rect x="-450" y="-190" width="900" height="370" rx="40" fill="#0d0a12" opacity=".78" stroke="${col}" stroke-width="4"/>
+   <text x="0" y="-122" font-family='${EMO}' font-weight="900" font-size="46" letter-spacing="3" fill="${col}" text-anchor="middle">${title}</text>
+   <g transform="translate(0,40)">${body(t-a)}</g></g>`;
+}
+function bodyBreath(k){
+  let d='M-360,0';const calm=clamp(k/4);
+  for(let x=-360;x<=360;x+=6){const amp=60*(1-calm)*(.5+.5*S(x*.21+k*9))+35;d+=` L${x},${amp*S(x/48-k*2)*(1-.3*calm)}`}
+  let puffs='';for(let i=0;i<5;i++){const o=clamp(1-k/2.5-i*.08);puffs+=`<circle cx="${-300+i*150}" cy="${-70+10*S(k+i)}" r="${22+6*i%3}" fill="#8a8580" opacity="${o*.7}"/>`}
+  return `${puffs}<path d="${d}" stroke="#7fe0cf" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="0" y="110" font-family="Inter" font-weight="700" font-size="34" fill="#d7d2e2" text-anchor="middle">Breathing eases · the morning cough fades</text>`;
+}
+function bodyBits(k){
+  const r=(i,y,ico,txt)=>{const u=eout(seg(k,.3+i*1.6,.6+i*1.6));return `<g opacity="${u}" transform="translate(${-330+40*(1-u)},${y})"><text x="0" y="16" font-family='${EMO}' font-size="64">${ico}</text><text x="100" y="12" font-family="Inter" font-weight="800" font-size="46" fill="#fff">${txt}</text></g>`};
+  return r(0,-40,'👕','No stale smoke smell')+r(1,70,'🔋','No dead-battery panic');
+}
+function bodyMoney(k){
+  let o='';const n=Math.min(9,Math.floor(k*3.2));
+  for(let i=0;i<n;i++) o+=`<ellipse cx="-180" cy="${70-i*16}" rx="62" ry="17" fill="#f2c94c" stroke="#b8860b" stroke-width="4"/>`;
+  for(let i=0;i<Math.max(0,n-3);i++) o+=`<ellipse cx="0" cy="${70-i*16}" rx="62" ry="17" fill="#f2c94c" stroke="#b8860b" stroke-width="4"/>`;
+  const f=Math.abs(C(k*5));
+  o+=`<g transform="translate(220,0)"><ellipse rx="${80*f+4}" ry="80" fill="#f6d365" stroke="#b8860b" stroke-width="6"/>${f>.3?`<text x="0" y="28" font-family="Inter" font-weight="900" font-size="${80*f}" fill="#8a6100" text-anchor="middle">£</text>`:''}</g>`;
+  return o+`<text x="0" y="128" font-family="Inter" font-weight="700" font-size="32" fill="#d7d2e2" text-anchor="middle">Thousands of pounds a year for daily smokers</text>`;
+}
+function bodyLoop(k,brk){
+  const labs=['Craving','Hit','Withdrawal','Stress'];const R=105;let o='';
+  const b=brk==null?0:clamp(brk/0.8);
+  const hi=Math.floor((k*1.2)%4);
+  labs.forEach((l,i)=>{const a=-PI/2+i*PI/2, x=Math.cos(a)*R*2.3, y=Math.sin(a)*R*.95, fall=b*(140+i*40);
+    o+=`<g transform="translate(${x+b*(i-1.5)*40},${y+fall}) rotate(${b*(i%2?25:-20)})" opacity="${1-b}"><rect x="-120" y="-32" width="240" height="64" rx="32" fill="${i===hi&&!b?'#ff5f7a':'#3a2f4a'}"/><text x="0" y="13" font-family="Inter" font-weight="800" font-size="36" fill="#fff" text-anchor="middle">${l}</text></g>`});
+  if(!b) for(let i=0;i<4;i++){const a=-PI/2+i*PI/2+PI/4; o+=`<text x="${Math.cos(a)*R*1.9}" y="${Math.sin(a)*R*1.0+14}" font-family="Inter" font-weight="900" font-size="44" fill="#c9b4ff" text-anchor="middle" transform="rotate(${a*180/PI+90} ${Math.cos(a)*R*1.9} ${Math.sin(a)*R*1.0})">➜</text>`}
+  if(b>0) o+=`<text x="0" y="20" font-family="Inter" font-weight="900" font-size="56" fill="#7fe0cf" text-anchor="middle" opacity="${b}">Quitting breaks the loop</text>`;
+  return o;
+}
+function bodyHabit(k){
+  const r=(i,y,ico,txt)=>{const u=eout(seg(k,.6+i*1.6,.9+i*1.6));return `<g opacity="${u}" transform="translate(${-330+40*(1-u)},${y})"><text x="0" y="16" font-family='${EMO}' font-size="64">${ico}</text><text x="100" y="12" font-family="Inter" font-weight="800" font-size="46" fill="#fff">${txt}</text></g>`};
+  return r(0,-40,'✋','Something to hold')+r(1,70,'🌬️','A slow, deep breath');
+}
+function bodyZero(k,t0){
+  return ['NICOTINE','SMOKE','VAPOUR'].map((w,i)=>{const u=eout(seg(k,t0+i*.9,t0+i*.9+.25));
+    return `<g transform="translate(${-290+i*290},10) scale(${u*(1+.1*S(seg(k,t0+i*.9,t0+i*.9+.4)*PI))})"><circle r="105" fill="#1d1726" stroke="#7fe0cf" stroke-width="6"/><text y="10" font-family="Inter" font-weight="900" font-size="78" fill="#7fe0cf" text-anchor="middle">0</text><text y="62" font-family="Inter" font-weight="800" font-size="26" fill="#fff" text-anchor="middle">${w}</text></g>`}).join('');
+}
+function bodyProduct(k,grad,stroke,name,col,use){
+  const u=eout(seg(k,.1,.4));
+  return `<g transform="translate(-250,20) scale(${1.6*u})">${miniInh(0,30,grad,stroke,name,-8)}</g>
+   <text x="-120" y="-10" font-family="Inter" font-weight="900" font-size="64" fill="${col}" opacity="${u}">${name}</text>
+   <text x="-120" y="60" font-family="Inter" font-weight="700" font-size="40" fill="#fff" opacity="${u}">${use}</text>`;
+}
+function panels(t){
+  const brk=t-(EN('b4')-1.0);
+  return panel(t,ST('b1')+.2,EN('b1')+.2,'🎙️ STRAIGHT TALK','#ffd84a',k=>`<text x="0" y="-10" font-family="Inter" font-weight="900" font-size="58" fill="#fff" text-anchor="middle">Why quit smoking</text><text x="0" y="70" font-family="Inter" font-weight="900" font-size="58" fill="#fff" text-anchor="middle">and vaping now?</text>`)
+   +panel(t,ST('s1'),EN('s1')+.2,'1 · BREATHE EASIER','#7fe0cf',bodyBreath)
+   +panel(t,ST('b2'),EN('b2')+.2,'THE LITTLE THINGS','#ffd84a',bodyBits)
+   +panel(t,ST('b3'),EN('b3')+.3,'2 · KEEP YOUR MONEY','#f2c94c',bodyMoney)
+   +panel(t,ST('s2'),EN('b4')+.3,'3 · THE STRESS LOOP','#c9b4ff',k=>bodyLoop(k,brk>0?brk:null))
+   +panel(t,ST('s3'),EN('s3')+.2,'THE HARD PART: THE HABIT','#c9b4ff',bodyHabit)
+   +panel(t,ST('b5'),EN('b5')+.3,'SAME HABIT, NOTHING ELSE','#7fe0cf',k=>bodyZero(k,4.0))
+   +panel(t,ST('b6'),EN('b6')+.2,'⚡ ENERGY','#ffd84a',k=>bodyProduct(k,'buzzG','#c4920a','ENERGY','#ffd84a','Mornings & the 3 PM slump'))
+   +panel(t,ST('s4'),EN('s4')+.2,'🌿 CALM','#c9b4ff',k=>bodyProduct(k,'sageG','#5b3fa0','CALM','#c9b4ff','Stress & sudden cravings'))
+   +panel(t,ST('d1'),EN('d1')+.4,'🌙 SLEEP','#7fe0cf',k=>bodyProduct(k,'dozyG','#1f7f75','SLEEP','#7fe0cf','Your wind-down routine'));
+}
+function sting(t){
+  const a=seg(t,EV.sting,EV.sting+.3); if(a<=0) return '';
+  const tt=t-EV.sting, pop=i=>eout(seg(tt,.15+i*.15,.5+i*.15));
+  let o=`<g opacity="${a}"><rect width="1080" height="1920" fill="#1a1220"/>
+   <circle cx="540" cy="900" r="620" fill="#ff5fae" opacity=".06"/>
+   <g filter="url(#glow)"><text x="540" y="430" font-family="Inter" font-weight="900" font-size="92" fill="#ffd0e8" stroke="#ff5fae" stroke-width="5" paint-order="stroke" text-anchor="middle">THE FRESH AIR</text>
+   <text x="540" y="560" font-family="Inter" font-weight="900" font-size="124" fill="#d8fff8" stroke="#3fe6cc" stroke-width="6" paint-order="stroke" text-anchor="middle" letter-spacing="16">SHOW</text></g>`;
+  o+=Buzz({x:200,y:1290,sc:.5*pop(0)+.001,t,mouth:0,handR:{x:185,y:-560},brow:6})+phones(200,1290,.5*pop(0)+.001,105,-1010,-620,'#ffd84a');
+  o+=Sage({x:540,y:1290,sc:.5*pop(1)+.001,t,mouth:0,lid:.5})+phones(540,1290,.5*pop(1)+.001,105,-1010,-620,'#b9a2f2');
+  o+=Dozy({x:880,y:1290,sc:.58*pop(2)+.001,t,eyes:0,pillow:true,tilt:3*S(t)})+zzz(940,880,t,EV.sting+.5,'#8fe9db',3);
+  const h=eout(seg(tt,.6,1.0));
+  o+=`<g opacity="${h}"><text x="540" y="1450" font-family="Inter" font-weight="800" font-size="50" fill="#fff" text-anchor="middle">Energy · Calm · Sleep</text>
+   <text x="540" y="1515" font-family="Inter" font-weight="700" font-size="40" fill="#d7c9ea" text-anchor="middle">Herbal aroma inhalers</text>
+   <text x="540" y="1590" font-family="Inter" font-weight="600" font-size="34" fill="#a99bbd" text-anchor="middle">No nicotine · No smoke · No vapour</text>
+   <text x="540" y="1720" font-family="Inter" font-weight="800" font-size="24" letter-spacing="4" fill="#6f6383" text-anchor="middle">EP. 3 — THE STRAIGHT TALK EPISODE</text></g></g>`;
+  return o;
+}
+
+// ---------- direction ----------
+function snap(t,t0,z){return z*(.92+.08*eout(seg(t,t0,t0+.2)))}
+function render(t){
+  UID=0;
+  let out='', st={l1:0,l2:0};
+  const bz={};
+  const b5=ST('b5');
+  if(t>=b5&&t<EN('b6')+.3){const lift=eout(seg(t,ST('b6'),ST('b6')+.4));bz.mini=true;bz.handL={x:lerp(-205,-215,lift),y:lerp(-520,-640,lift)+6*S(t*4)};}
+  if(t>=ST('b7')-.2&&t<EV.sting){bz.handL={x:-210,y:-700+25*S(t*7)}}
+  if(t>=EV.yawn-.3&&t<ST('b7')-.2){bz.lookX=8;bz.bounce=0}
+  st.buzz=bz; st.sage={};
+  const s2=ST('s2');
+  if(t>=s2-.4&&t<EN('s2')+.4){st.sageGlow=(260+90*(.5+.5*S((t-s2)*1.1)))*seg(t,s2-.4,s2+.6);st.sage.lid=.55+.12*S((t-s2)*1.1)}
+  const yawnU=Math.sin(seg(t,EV.yawn,EV.yawn+1.3)*PI);
+  st.dozy={plant:ease(seg(t,EV.sleep,EV.sleep+.7)),eyes:(t>=EV.yawn+.9&&t<EV.sleep)?.45:0};
+  let fx='';
+  // Sage holds up CALM during s3/s4; Dozy holds SLEEP during d1
+  const sageUp=(t>=ST('s4')-.2&&t<EN('s4')+.3)?eout(seg(t,ST('s4')-.2,ST('s4')+.2)):0;
+  if(sageUp>0){const hx=540+.62*lerp(150,200,sageUp), hy=1455+.62*lerp(-300,-560,sageUp);
+    fx+=miniInh(hx-8,hy-30,'sageG','#5b3fa0','CALM',8,.95)+glove(hx,hy,21,10);}
+  const dzUp=(t>=ST('d1')&&t<EV.sleep+.4)?eout(seg(t,ST('d1'),ST('d1')+.4))*(1-seg(t,EV.sleep,EV.sleep+.4)):0;
+  if(dzUp>0){const hx=860+.62*lerp(130,175,dzUp), hy=1405+.62*lerp(-240,-470,dzUp);
+    fx+=limb(860+.62*85,1405-.62*290,hx,hy,-20,INK,10)+miniInh(hx-6,hy-28,'dozyG','#1f7f75','SLEEP',10,.9)+glove(hx,hy,19,10);}
+  if(t>=EV.sleep) fx+=zzz(930,1060,t,EV.sleep+.3,'#8fe9db',3);
+  st.fx=fx;
+  // Dozy yawn via mouth override
+  const origTalk=talk;
+  let cam;
+  const id=(()=>{let c=null;for(const L of TL.lines) if(t>=L.start-.35) c=L.id; return c})();
+  if(t>=EV.yawn-.3&&t<ST('d1')-.0) cam=[860,1110,snap(t,EV.yawn-.3,2.0)];
+  else if(t>=EN('d1')-.0&&t<ST('b7')-.3) cam=[lerp(860,700,ease(seg(t,EN('d1'),ST('b7')-.3))),lerp(1110,1060,ease(seg(t,EN('d1'),ST('b7')-.3))),lerp(2.0,1.35,ease(seg(t,EN('d1'),ST('b7')-.3)))];
+  else switch(id){
+    case 'b1': cam=[HOST.buzz.x+20,1120,snap(t,0,1.8)]; break;
+    case 's1': cam=[540,1110,snap(t,ST('s1')-.35,1.8)]; break;
+    case 'b2': cam=[HOST.buzz.x+20,1120,snap(t,ST('b2')-.35,1.9)]; break;
+    case 'b3': cam=[HOST.buzz.x+30,1100,snap(t,ST('b3')-.35,2.15)]; break;
+    case 's2': {const u=ease(seg(t,s2-.35,EN('s2')));cam=[540,lerp(1140,1110,u),lerp(1.55,2.1,u)];break}
+    case 'b4': cam=[HOST.buzz.x+20,1110,snap(t,ST('b4')-.35,1.9)]; break;
+    case 's3': cam=[390,1090,snap(t,ST('s3')-.35,1.45)]; break;
+    case 'b5': cam=[HOST.buzz.x+30,1110,snap(t,ST('b5')-.35,1.85)]; break;
+    case 'b6': cam=[HOST.buzz.x+20,1080,snap(t,ST('b6')-.35,1.95)]; break;
+    case 's4': cam=[560,1080,snap(t,ST('s4')-.35,1.95)]; break;
+    case 'd1': cam=[860,1110,2.0]; break;
+    default: cam=[540,1000,snap(t,ST('b7')-.35,1.25)];
+  }
+  if(yawnU>0){ window.__yawn=yawnU } else window.__yawn=0;
+  out+=studio(t,st,cam);
+  out+=`<rect width="1080" height="1920" fill="url(#vig)" pointer-events="none"/>`;
+  out+=panels(t)+captions(t)+sting(t);
+  document.getElementById('v').innerHTML=DEFS2+out;
+}
+window.render=render;
+render(parseFloat(location.hash.slice(1))||0);
+</script></body></html>
