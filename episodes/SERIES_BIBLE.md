@@ -62,5 +62,6 @@ THE FRESH AIR SHOW (neon sign on the desk)
 | 04 | The "Just One Puff" Trap | Relapse after 2 days: stress, then "just one puff" (listener confession) | Ciggy and Puff whispering from the guest corner | The villains run out of lines and admit "they don't need us" | Video (1:13): `ep04_just_one_puff_trap.mp4` |
 | 05 | Ciggy vs. Your Lungs: The Morning Walk | Breathing and mornings (health episode) | Ciggy arrives late, out of breath after one flight of stairs | Ciggy quietly admits "I could use a morning like that" | Video (1:13): `ep05_ciggy_vs_your_lungs.mp4` |
 | 06 | Empty Hands: The Habit Nobody Talks About | Myth-buster: quitting isn't only about nicotine (the hand-to-mouth habit) | Ciggy and Puff defend their "grip" | Puff admits "they still need something in their hand" and Ciggy finishes: "and it's not us" | Video (1:17) `ep06_empty_hands.mp4` |
+| 07 | Stress Trigger Showdown: Stuck in Traffic | Bad day plus traffic: nicotine is a stimulant and feeds the stress loop; keep an inhaler in your car, bag or pocket | Ciggy and Puff tempt a stressed listener: "You've earned it" | Puff: "They're... not reaching for us." Ciggy: "Not anymore." | Script |
 
 Scrapped (not canon): "Smoke Break Hijack" rooftop sketch, `ep01_smoke_break_hijack.mp4`.
