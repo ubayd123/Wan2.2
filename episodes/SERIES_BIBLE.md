@@ -12,7 +12,7 @@ The main takeaway is always: swapping cigarettes or vapes for our herbal aroma i
 - It's the spine of the episode, not a tag at the end.
 - Each episode is built around a real reach-for-it moment: cravings, stress, boredom, work breaks, socialising, late nights.
 - Show Buzz, Sage or Dozy replacing that habit with a clean herbal ritual: no smoke, ash, nicotine or chemical vapour.
-- Hook in the first 2 seconds. Clear quit-smoking/vaping payoff before the end.
+- Hook in the first 2 seconds. Clear quit-smoking/vaping payoff and a buy call-to-action before the end.
 
 ## Signature format: animated podcast show (permanent)
 - **Set:** a cozy, stylized podcast studio with boom mics, headphones and a neon sign on the desk.
@@ -21,12 +21,21 @@ The main takeaway is always: swapping cigarettes or vapes for our herbal aroma i
 - **Captions:** punchy on-screen captions for key quotes about the inhaler benefits and the quit angle.
 - **Topics:** a fresh angle every episode; the format stays the same.
 
+## THE 3 PERMANENT VIDEO RULES (apply to every episode)
+1. **Pacing & clarity: no rushed dialogue.** Nobody speaks too fast, Buzz included. Even when he's upbeat, every line is clearly spoken and easy to follow. Leave natural pauses and keep sentences crisp so each point lands.
+2. **Length: at least 1 minute.** Every script is 60 seconds or more, about 130–160 spoken words plus pauses and reactions. No 15–30 s clips unless the user explicitly asks.
+3. **Persuasive, buy-focused message.** Every episode builds a clear argument for why the herbal aroma inhalers (Energy, Calm, Sleep) are the swap viewers need to help them quit smoking and vaping, and motivates them to buy:
+   - The real problem: cravings, wasted money, stress, dead vape batteries, bad sleep, etc.
+   - The solution: how the inhalers replace the habit naturally, with zero nicotine, smoke or vapour.
+   - The call to action: always finish by telling viewers to grab Energy, Calm or Sleep (or the full trio) and start quitting today.
+   - Persuasive within the claims guardrails below: the habit swap, what it's free of, and when to use it. No promised medical outcomes.
+
 ## Dialogue & tone rules (from user feedback, permanent)
 - Speech must be clear and easy to understand. Nobody rushes. Normal, unhurried speaking pace, including Buzz.
 - Talk seriously and conversationally, like a real podcast giving real advice. No rhymes, slogans or catchphrase taglines.
 - Character personality shows through attitude and small moments (Buzz's energy, Sage's calm, Dozy dozing), not gimmicky lines.
 - Captions show full sentences that stay on screen long enough to read, with the speaker's name. No fast word-by-word flashing.
-- Length follows the conversation (roughly 60–90 s is fine). Don't cut words to hit 30 s.
+- Length: minimum 60 s (see rule 2).
 
 ## Episode output
 Every episode gets a title and episode number, then:
