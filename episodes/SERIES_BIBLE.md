@@ -34,7 +34,12 @@ End by asking what's next.
 OK to say: a habit/ritual swap, something to do with your hands and breath, clean herbal aroma, no nicotine/smoke/ash/vapour/battery, a smarter choice for the moments you'd reach for one, part of your quit plan.
 Avoid: "cures addiction", "treats withdrawal", "clinically proven", "safe/healthy" as a blanket medical claim, guaranteed quit results, or presenting it as a nicotine replacement therapy.
 
-## Episode log
-| # | Title | Format | Moment / angle | Twist | Status |
+## Show name
+THE FRESH AIR SHOW (neon sign on the desk)
+
+## Episode log (podcast era: canon starts here)
+| # | Title | Moment | Guest / caller | Twist | Status |
 |---|---|---|---|---|---|
-| 01 | Smoke Break Hijack | Rooftop sketch (made before the podcast format) | 3 PM slump smoke break | Puff's battery dies; Dozy's pillow knocks Ciggy out | Video rendered: `ep01_smoke_break_hijack.mp4` |
+| 01 | Keep the Coffee, Ditch the Cig | Morning coffee craving | Ciggy (studio guest) | The anonymous confession was signed "C": it was Ciggy's own | Script |
+
+Scrapped (not canon): "Smoke Break Hijack" rooftop sketch, `ep01_smoke_break_hijack.mp4`.
