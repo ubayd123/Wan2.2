@@ -60,6 +60,6 @@ THE FRESH AIR SHOW (neon sign on the desk)
 | 02 | The 3 PM Craving Emergency | Work-break vape urge (call-in) | Caller "Maya" + Puff on Line 2 | Dozy falls asleep on the switchboard and hangs up on Puff | Video: `ep02_3pm_craving_emergency.mp4` |
 | 03 | The Straight Talk Episode: Why Quit Right Now | No moment: hosts-only explainer (lungs, money, nicotine stress loop, product swap) | None (hosts only) | Dozy explains the Sleep inhaler and falls asleep mid-sentence | Video (1:17): `ep03_straight_talk.mp4` |
 | 04 | The "Just One Puff" Trap | Relapse after 2 days: stress, then "just one puff" (listener confession) | Ciggy and Puff whispering from the guest corner | The villains run out of lines and admit "they don't need us" | Video (1:13): `ep04_just_one_puff_trap.mp4` |
-| 05 | Ciggy vs. Your Lungs: The Morning Walk | Breathing and mornings (health episode) | Ciggy arrives late, out of breath after one flight of stairs | Ciggy quietly admits "I could use a morning like that" | Script |
+| 05 | Ciggy vs. Your Lungs: The Morning Walk | Breathing and mornings (health episode) | Ciggy arrives late, out of breath after one flight of stairs | Ciggy quietly admits "I could use a morning like that" | Video (1:13): `ep05_ciggy_vs_your_lungs.mp4` |
 
 Scrapped (not canon): "Smoke Break Hijack" rooftop sketch, `ep01_smoke_break_hijack.mp4`.
