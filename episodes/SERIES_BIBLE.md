@@ -1,0 +1,40 @@
+# Herbal Aroma Inhaler Series: Series Bible
+
+## Cast
+- **Buzz** (Energy, yellow, "ENERGY"): hyper, fast-talking, always on his third espresso. Headband, coffee cup, white/orange sneakers.
+- **Sage** (Calm, purple, "CALM"): slow-talking, zen, unbothered; the only one who can calm Buzz. Lavender sprig, half-lidded eyes, blush.
+- **Dozy** (Sleep, teal, "SLEEP"): small, sleepy, always yawning, falls asleep mid-sentence every time. Starry nightcap, moon pillow, Zzz.
+- **Ciggy** (villain cigarette): stained, coughing, wheezing, leans on a cane, smells like an ashtray.
+- **Puff** (villain vape): pink-purple, 3% battery, thermometer, sweat drops, spiral eyes, sweet flavours outside and feeling awful inside.
+
+## Core TikTok rule (every episode)
+The main takeaway is always: swapping cigarettes or vapes for our herbal aroma inhalers (Energy, Calm, Sleep) is a smarter ritual for people who want to quit smoking or vaping.
+- It's the spine of the episode, not a tag at the end.
+- Each episode is built around a real reach-for-it moment: cravings, stress, boredom, work breaks, socialising, late nights.
+- Show Buzz, Sage or Dozy replacing that habit with a clean herbal ritual: no smoke, ash, nicotine or chemical vapour.
+- Hook in the first 2 seconds. Clear quit-smoking/vaping payoff before the end.
+
+## Signature format: animated podcast show (permanent)
+- **Set:** a cozy, stylized podcast studio with boom mics, headphones and a neon sign on the desk.
+- **Hosts:** Buzz, Sage and Dozy at the desk, bantering, reacting to listener quit-smoking confessions, or interviewing and roasting Ciggy and Puff (studio guests or call-in villains).
+- **Framing:** short-form podcast cuts, with close-up reactions, leaning into the mic, nodding, Buzz sipping coffee, Sage holding lavender, Dozy dozing into the mic.
+- **Captions:** punchy on-screen captions for key quotes about the inhaler benefits and the quit angle.
+- **Topics:** a fresh angle every episode; the format stays the same.
+
+## Episode output
+Every episode gets a title and episode number, then:
+1. Concept, and why it's fresh
+2. Timed script with dialogue
+3. Animation, sound and effects direction
+
+End by asking what's next.
+- Length: 15–30 seconds unless specified. Tone: witty, punchy, character-driven.
+
+## Claims guardrails
+OK to say: a habit/ritual swap, something to do with your hands and breath, clean herbal aroma, no nicotine/smoke/ash/vapour/battery, a smarter choice for the moments you'd reach for one, part of your quit plan.
+Avoid: "cures addiction", "treats withdrawal", "clinically proven", "safe/healthy" as a blanket medical claim, guaranteed quit results, or presenting it as a nicotine replacement therapy.
+
+## Episode log
+| # | Title | Format | Moment / angle | Twist | Status |
+|---|---|---|---|---|---|
+| 01 | Smoke Break Hijack | Rooftop sketch (made before the podcast format) | 3 PM slump smoke break | Puff's battery dies; Dozy's pillow knocks Ciggy out | Video rendered: `ep01_smoke_break_hijack.mp4` |
