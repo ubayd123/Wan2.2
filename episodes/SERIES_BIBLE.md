@@ -1,39 +1,45 @@
 # Herbal Aroma Inhaler Series: Series Bible
 
+## Product lineup (permanent, updated 2026-12-16)
+The range is strictly TWO herbal aroma inhalers:
+1. **Energy** (Buzz): morning momentum, work breaks and beating the afternoon slump without cigarettes or vapes.
+2. **Calm** (Sage): stress moments, steady breathing and riding out cravings without reaching for nicotine.
+- Bundle: the **2-pack duo** (Energy + Calm).
+- **Sleep and Dozy are retired permanently.** Never mention Sleep or Dozy in any script, dialogue, caption, panel, end card or call to action. (They appear only in Episodes 1–7, made before this change.)
+
 ## Cast
 - **Buzz** (Energy, yellow, "ENERGY"): hyper, fast-talking, always on his third espresso. Headband, coffee cup, white/orange sneakers.
 - **Sage** (Calm, purple, "CALM"): slow-talking, zen, unbothered; the only one who can calm Buzz. Lavender sprig, half-lidded eyes, blush.
-- **Dozy** (Sleep, teal, "SLEEP"): small, sleepy, always yawning, falls asleep mid-sentence every time. Starry nightcap, moon pillow, Zzz.
 - **Ciggy** (villain cigarette): stained, coughing, wheezing, leans on a cane, smells like an ashtray.
 - **Puff** (villain vape): pink-purple, 3% battery, thermometer, sweat drops, spiral eyes, sweet flavours outside and feeling awful inside.
 
 ## Core TikTok rule (every episode)
-The main takeaway is always: swapping cigarettes or vapes for our herbal aroma inhalers (Energy, Calm, Sleep) is a smarter ritual for people who want to quit smoking or vaping.
+The main takeaway is always: swapping cigarettes or vapes for our herbal aroma inhalers (Energy and Calm) is a smarter ritual for people who want to quit smoking or vaping.
 - It's the spine of the episode, not a tag at the end.
 - Each episode is built around a real reach-for-it moment: cravings, stress, boredom, work breaks, socialising, late nights.
-- Show Buzz, Sage or Dozy replacing that habit with a clean herbal ritual: no smoke, ash, nicotine or chemical vapour.
+- Show Buzz or Sage replacing that habit with a clean herbal ritual: no smoke, ash, nicotine or chemical vapour.
 - Hook in the first 2 seconds. Clear quit-smoking/vaping payoff and a buy call-to-action before the end.
 
 ## Signature format: animated podcast show (permanent)
 - **Set:** a cozy, stylized podcast studio with boom mics, headphones and a neon sign on the desk.
-- **Hosts:** Buzz, Sage and Dozy at the desk, bantering, reacting to listener quit-smoking confessions, or interviewing and roasting Ciggy and Puff (studio guests or call-in villains).
-- **Framing:** short-form podcast cuts, with close-up reactions, leaning into the mic, nodding, Buzz sipping coffee, Sage holding lavender, Dozy dozing into the mic.
+- **Hosts:** Buzz and Sage host together at the desk, every episode, bantering, reacting to listener quit-smoking confessions, or interviewing and roasting Ciggy and Puff (studio guests or call-in villains).
+- **Framing:** short-form podcast cuts, with close-up reactions, leaning into the mic, nodding, Buzz sipping coffee, Sage holding lavender.
 - **Captions:** punchy on-screen captions for key quotes about the inhaler benefits and the quit angle.
 - **Topics:** a fresh angle every episode; the format stays the same.
 
 ## THE 3 PERMANENT VIDEO RULES (apply to every episode)
 1. **Pacing & clarity: no rushed dialogue.** Nobody speaks too fast, Buzz included. Even when he's upbeat, every line is clearly spoken and easy to follow. Leave natural pauses and keep sentences crisp so each point lands.
 2. **Length: at least 1 minute.** Every script is 60 seconds or more, about 130–160 spoken words plus pauses and reactions. No 15–30 s clips unless the user explicitly asks.
-3. **Persuasive, buy-focused message.** Every episode builds a clear argument for why the herbal aroma inhalers (Energy, Calm, Sleep) are the swap viewers need to help them quit smoking and vaping, and motivates them to buy:
-   - The real problem: cravings, wasted money, stress, dead vape batteries, bad sleep, etc.
+3. **Persuasive, buy-focused message.** Every episode builds a clear argument for why the herbal aroma inhalers (Energy and Calm) are the swap viewers need to help them quit smoking and vaping, and motivates them to buy:
+   - The real problem: cravings, wasted money, stress, dead vape batteries, the afternoon slump, etc.
    - The solution: how the inhalers replace the habit naturally, with zero nicotine, smoke or vapour.
-   - The call to action: always finish by telling viewers to grab Energy, Calm or Sleep (or the full trio) and start quitting today.
+   - The call to action: always finish by telling viewers to grab the Energy or Calm herbal inhaler (or the 2-pack duo) via the link in bio and start quitting today.
    - Persuasive within the claims guardrails below: the habit swap, what it's free of, and when to use it. No promised medical outcomes.
 
 ## Dialogue & tone rules (from user feedback, permanent)
 - Speech must be clear and easy to understand. Nobody rushes. Normal, unhurried speaking pace, including Buzz.
 - Talk seriously and conversationally, like a real podcast giving real advice. No rhymes, slogans or catchphrase taglines.
-- Character personality shows through attitude and small moments (Buzz's energy, Sage's calm, Dozy dozing), not gimmicky lines.
+- Character personality shows through attitude and small moments (Buzz's energy, Sage's calm), not gimmicky lines.
 - Captions show full sentences that stay on screen long enough to read, with the speaker's name. No fast word-by-word flashing.
 - Length: minimum 60 s (see rule 2).
 
