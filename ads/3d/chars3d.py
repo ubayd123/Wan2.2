@@ -13,6 +13,54 @@ def mat(name,col,rough=.35,metal=0,coat=0,emit=0):
     b.inputs['Coat Weight'].default_value=coat; b.inputs['Coat Roughness'].default_value=.12
     if emit: b.inputs['Emission Color'].default_value=hexc(col); b.inputs['Emission Strength'].default_value=emit
     _M[name]=M; return M
+def worn(name,base,under,hi,seed=0):
+    """Realistic, slightly weathered moulded plastic: tonal variation, finger smudges,
+    micro-scratches, dust specks, micro surface bump and crevice occlusion."""
+    if name in _M: return _M[name]
+    M=bpy.data.materials.new(name); M.use_nodes=True; nt=M.node_tree; N=nt.nodes; L=nt.links.new
+    b=N['Principled BSDF']
+    tc=N.new('ShaderNodeTexCoord')
+    def noise(scale,detail=4,rough=.5,dim='3D'):
+        n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=scale; n.inputs['Detail'].default_value=detail; n.inputs['Roughness'].default_value=rough
+        L(tc.outputs['Object'],n.inputs['Vector']); return n
+    def ramp(inp,a,b_,ca,cb):
+        r=N.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=a; e[1].position=b_; e[0].color=ca; e[1].color=cb; L(inp,r.inputs['Fac']); return r
+    def math(op,a,b2=None,v=None):
+        m=N.new('ShaderNodeMath'); m.operation=op
+        L(a,m.inputs[0]) if not isinstance(a,(int,float)) else m.inputs[0].__setattr__('default_value',a)
+        if b2 is not None:
+            L(b2,m.inputs[1]) if not isinstance(b2,(int,float)) else m.inputs[1].__setattr__('default_value',b2)
+        return m.outputs[0]
+    # tonal variation
+    tone=ramp(noise(2.2,5,.55).outputs['Fac'],.15,.6,hexc(under),hexc(base))
+    # crevice occlusion
+    ao=N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.06; ao.samples=8
+    occ=N.new('ShaderNodeMix'); occ.data_type='RGBA'; occ.blend_type='MULTIPLY'
+    L(tone.outputs['Color'],occ.inputs[6]); occ.inputs[7].default_value=hexc(under)
+    inv=math('SUBTRACT',1.0,ao.outputs['AO']); L(math('MULTIPLY',inv,.6),occ.inputs['Factor'])
+    # smudges / finger oil
+    smudge=ramp(noise(5.5,10,.7).outputs['Fac'],.48,.62,(0,0,0,1),(1,1,1,1))
+    # micro scratches: thin voronoi edges, masked sparse
+    vo=N.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=22; L(tc.outputs['Object'],vo.inputs['Vector'])
+    lines=ramp(vo.outputs['Distance'],0,.012,(1,1,1,1),(0,0,0,1))
+    sparse=ramp(noise(3.5,3,.5).outputs['Fac'],.55,.68,(0,0,0,1),(1,1,1,1))
+    scr=math('MULTIPLY',lines.outputs['Color'],sparse.outputs['Color'])
+    # dust specks
+    dust=ramp(noise(90,2,.4).outputs['Fac'],.75,.8,(0,0,0,1),(1,1,1,1))
+    # colour = occluded tone + lighter scratches + grey dust
+    c1=N.new('ShaderNodeMix'); c1.data_type='RGBA'; L(occ.outputs[2],c1.inputs[6]); c1.inputs[7].default_value=hexc(hi); L(math('MULTIPLY',scr,.55),c1.inputs['Factor'])
+    c2=N.new('ShaderNodeMix'); c2.data_type='RGBA'; L(c1.outputs[2],c2.inputs[6]); c2.inputs[7].default_value=hexc('#b9b2a4'); L(math('MULTIPLY',dust.outputs['Color'],.18),c2.inputs['Factor'])
+    L(c2.outputs[2],b.inputs['Base Color'])
+    # roughness
+    r=math('ADD',math('MULTIPLY',smudge.outputs['Color'],.22),.34); r=math('ADD',r,math('MULTIPLY',scr,.3)); r=math('ADD',r,math('MULTIPLY',dust.outputs['Color'],.35))
+    L(r,b.inputs['Roughness'])
+    b.inputs['Coat Weight'].default_value=.18; L(math('ADD',math('MULTIPLY',smudge.outputs['Color'],.35),.12),b.inputs['Coat Roughness'])
+    b.inputs['Specular IOR Level'].default_value=.5
+    # bump: micro surface + scratch grooves
+    micro=noise(350,2,.5); h=math('SUBTRACT',math('MULTIPLY',micro.outputs['Fac'],.25),math('MULTIPLY',scr,.6))
+    bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.12; bp.inputs['Distance'].default_value=.002; L(h,bp.inputs['Height'])
+    L(bp.outputs['Normal'],b.inputs['Normal']); L(bp.outputs['Normal'],b.inputs['Coat Normal'])
+    _M[name]=M; return M
 def smooth(o):
     for p in o.data.polygons: p.use_smooth=True
 def own(o,parent,m=None):
@@ -75,15 +123,14 @@ class Hand:
 class Inhaler:
     def __init__(s,kind,loc=(0,0,0),rotz=0):
         s.kind=kind; E=kind=='energy'
-        col='#efbd16' if E else '#5e3a93'
-        body=mat(kind+'_body',col,rough=.42,coat=.12); s.body_m=body
-        ink=mat('pupil','#2b1a10',rough=.25,coat=.6); white=mat('eyewhite','#fbfaf4',rough=.2,coat=.6)
+        col='#d9a024' if E else '#4f2f72'
+        body=worn(kind+'_body','#f5c000','#cf8f00','#fbe08a') if E else worn(kind+'_body','#5a3682','#3a2056','#9480ad'); s.body_m=body
+        ink=mat('pupil','#2b1a10',rough=.25,coat=.6); white=mat('eyewhite','#f1eee4',rough=.18,coat=.7)
         s.root=bpy.data.objects.new(kind+'_root',None); bpy.context.collection.objects.link(s.root)
         s.root.location=loc; s.root.rotation_euler=(0,0,rotz); P=s.root
         z0=LEG+.09; s.z0=z0; z1=z0+BH
         s.body=cyl(R,BH,(0,0,z0+BH/2),P,body,bevel=.06)
         cyl(R,CAPH,(0,0,z1+CAPH/2),P,body,bevel=.05)
-        bpy.ops.mesh.primitive_torus_add(major_radius=R-.002,minor_radius=.0035,location=(0,0,z1+.002)); own(bpy.context.object,P,mat(kind+'_seam','#a07a00' if E else '#45266e',rough=.5))
         cyl(.08,.15,(0,0,z1+CAPH+.06),P,body,bevel=.03)
         # ---- face
         ez=z1-.25; s.ez=ez; s.eyes=[]; s.pupils=[]; s.lids=[]; s.glints=[]
@@ -139,7 +186,7 @@ class Inhaler:
         bm.to_mesh(me); bm.free()
         t=bpy.data.objects.new(kind+'_lbl',me); bpy.context.collection.objects.link(t)
         t.location=(.03,-(R+.02),z0+(.72 if E else .8)); t.rotation_euler=(math.radians(90),math.radians(-90),0)
-        txt=mat(kind+'_txt','#6d3d08' if E else '#f6f2ff',rough=.45); t.data.materials.append(txt); t.parent=P
+        txt=mat(kind+'_txt','#5a3208' if E else '#e9e3ee',rough=.55); t.data.materials.append(txt); t.parent=P
         sw=t.modifiers.new('sw','SHRINKWRAP'); sw.target=s.body; sw.offset=.005
         iz=z0+.24; lw=.006
         if E:   # bolt + leaf outline
@@ -164,7 +211,7 @@ class Inhaler:
             s.hands.append(Hand(P,body,d))
         # ---- legs + sneakers
         s.legs=[]; s.shoes=[]
-        upper=mat(kind+'_canvas','#f3f1ec' if E else '#7b4fb8',rough=.85); sole=mat('sole','#f8f7f2',rough=.7)
+        upper=worn(kind+'_canvas','#e8e3d8','#bdb6a8','#f4f1ea') if E else worn(kind+'_canvas','#5d3d85','#35204d','#8d76a8'); sole=worn('sole','#ebe6da','#c9c2b2','#f6f3ec')
         lace=mat('lace','#ffffff',rough=.6)
         for i,d in enumerate((-1,1)):
             s.legs.append(tube([Vector((d*.09,0,z0+.03)),Vector((d*.092,0,z0/2)),Vector((d*.095,0,.1))],.02,P,body,'leg'))
