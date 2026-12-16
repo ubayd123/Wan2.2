@@ -21,7 +21,7 @@ The main takeaway is always: swapping cigarettes or vapes for our herbal aroma i
 - Hook in the first 2 seconds. Clear quit-smoking/vaping payoff and a buy call-to-action before the end.
 
 ## Signature format: real-world 3D scenes (permanent, from Episode 8; replaces the podcast studio)
-- **Settings:** relatable, everyday places where people get the urge to smoke or vape, seen at object scale: inside a jacket pocket, on a car dashboard, on a pub table, at a work-break bench or office desk, trapped between sofa cushions, in a handbag, on a bedside... (any real reach-for-it spot). A new location every episode.
+- **Settings:** relatable, everyday places where people get the urge to smoke or vape, seen at object scale: inside a jacket pocket, on a car dashboard, on a pub table, at a work-break bench or office desk, trapped between sofa cushions, in a handbag, on a bedside table, or any other real reach-for-it spot. A new location every episode.
 - **Visual style:** high-end 3D CG feature-animation look: expressive anthropomorphic objects with realistic, tactile materials (brushed metal, matte plastic, paper, fabric, wood grain), rich cinematic lighting, shallow depth of field with soft bokeh, and believable scale around everyday human objects (keys, coins, receipts, phones, coffee cups). This is an original look for our own characters; we never copy another film's characters, scenes or designs.
 - **Heroes:** Buzz (yellow Energy inhaler) and Sage (purple Calm inhaler) ONLY, appearing together in every episode. No Dozy/Sleep.
 - **Villains:** Ciggy and/or Puff, tempting the person (or each other) in that moment.
