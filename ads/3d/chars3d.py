@@ -153,27 +153,30 @@ class Inhaler:
             tube([surf(x,z,.008)[0] for x,z in zip(xs,zs)],bw,P,mat(kind+'_brow',bc),'brow')
         mz=z1-.47; s.mz=mz
         if E:
-            def shape(pts,m,off,name,K=8):
-                cx=sum(p[0] for p in pts)/len(pts); cz=sum(p[1] for p in pts)/len(pts)
-                me=bpy.data.meshes.new(name); bm=bmesh.new(); rings=[]
-                c=bm.verts.new((cx,sy(cx,off),mz+cz))
-                for k in range(1,K+1):
-                    u=k/K; rings.append([bm.verts.new((cx+(x-cx)*u, sy(cx+(x-cx)*u,off), mz+cz+(z-cz)*u)) for x,z in pts])
-                n=len(pts)
-                for i in range(n):
-                    j=(i+1)%n; bm.faces.new((c,rings[0][i],rings[0][j]))
-                    for k in range(K-1): bm.faces.new((rings[k][i],rings[k+1][i],rings[k+1][j],rings[k][j]))
+            def band(x0,x1,top,bot,m,off,name,NX=40,NZ=8):
+                me=bpy.data.meshes.new(name); bm=bmesh.new(); G=[]
+                for i in range(NX+1):
+                    x=x0+(x1-x0)*i/NX; zt=top(x); zb=bot(x); col=[]
+                    for j in range(NZ+1):
+                        z=zb+(zt-zb)*j/NZ; col.append(bm.verts.new(surf(x,mz+z,off)[0]))
+                    G.append(col)
+                for i in range(NX):
+                    for j in range(NZ): bm.faces.new((G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]))
                 bm.normal_update(); bm.to_mesh(me); bm.free()
-                o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o); o.data.materials.append(m); o.parent=P; smooth(o)
-                return o
-            N=32; W=.15; H=.12
-            grin=[(W*math.cos(math.pi+math.pi*i/N), H*math.sin(math.pi+math.pi*i/N)) for i in range(N+1)]
-            grin=[(x,y+ .02*(1-(x/W)**2)) for x,y in grin]
-            s.mouth=shape(grin[:-1],mat('mouth','#5c1712',rough=.5),.003,'grin')
-            teeth=[(-W*.82,.006),(W*.82,.006),(W*.76,-.026),(-W*.76,-.026)]
-            s.teeth=shape(teeth,white,.0045,'teeth')
-            tg=[(.06*math.cos(math.pi*i/14),-H*.9+.045*math.sin(math.pi*i/14)) for i in range(15)]
-            s.tongue=shape(tg[:-1]+[(0,-H*.93)],mat('tongue','#e8676b',rough=.45),.0045,'tongue')
+                o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o); o.data.materials.append(m); o.parent=P; smooth(o); return o
+            W=.15; H=.115; K=.045
+            top=lambda x: .018+K*(x/W)**2                      # smiling upper edge, corners up
+            bot=lambda x: top(x)-(H+.018)*math.sqrt(max(0,1-(x/W)**2))**.9
+            s.mouth=band(-W,W,top,bot,mat('mouth','#4a130f',rough=.55),.0015,'grin')
+            tw=W*.78
+            s.teeth=band(-tw,tw,lambda x: top(x)-.004,lambda x: top(x)-.026-.004*(1-(x/tw)**2),white,.0022,'teeth')
+            tl=.065
+            s.tongue=band(-tl,tl,lambda x: bot(x)+.004+.05*math.sqrt(max(0,1-(x/tl)**2)),lambda x: bot(x)+.004,mat('tongue','#d9585e',rough=.45),.0022,'tongue')
+            # lip rim and cheek creases for depth
+            rim=[surf(x,mz+top(x)+.002,.0)[0] for x in [W*k/10 for k in range(-10,11)]]
+            tube(rim,.0045,P,mat('liprim','#b37a10',rough=.5),'lip')
+            for d in (-1,1):
+                tube([surf(d*(W+.004),mz+top(d*W)+.022,.0)[0],surf(d*(W+.022),mz+top(d*W)+.004,.0)[0],surf(d*(W+.016),mz+top(d*W)-.02,.0)[0]],.004,P,mat('crease','#b37a10',rough=.5),'crease')
         else:
             s.mouth=tube([surf(-.1,mz+.02,.004)[0],surf(-.02,mz-.012,.006)[0],surf(.07,mz-.008,.006)[0],surf(.125,mz+.035,.004)[0]],.0085,P,mat('smile','#2c1747'),'smile')
         # ---- label + icon
