@@ -15,6 +15,11 @@ standalone 60-75 second direct-response TikTok ad built to stop the scroll and c
 - High-end 3D CG feature-animation look: anthropomorphic 3D inhalers with glossy plastic and
   metallic textures, expressive faces, natural hand gestures, realistic everyday lighting,
   shallow depth of field. Original designs only; never copy another film's characters or scenes.
+- Colour & material realism (permanent): never clean, flat or toy-like. Energy is a rich golden yellow with
+  warm amber undertones; Calm is a deep plum/violet with moody shading. Surfaces read as real, slightly
+  weathered moulded plastic: tonal variation, finger smudges/oil sheen, micro-scratches, faint dust, soft
+  ambient occlusion where parts meet. Lit by real-world room light (HDRI) with colour bleed, soft contact
+  shadows and shallow depth of field. Character design follows ads/reference/energy_calm_character_ref.png.
 - Settings: relatable real-world UK places at object scale (car dashboard, jacket pocket,
   pub table, kitchen worktop, gym bag...). New setting each ad.
 
