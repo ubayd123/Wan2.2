@@ -20,12 +20,14 @@ The main takeaway is always: swapping cigarettes or vapes for our herbal aroma i
 - Show Buzz or Sage replacing that habit with a clean herbal ritual: no smoke, ash, nicotine or chemical vapour.
 - Hook in the first 2 seconds. Clear quit-smoking/vaping payoff and a buy call-to-action before the end.
 
-## Signature format: animated podcast show (permanent)
-- **Set:** a cozy, stylized podcast studio with boom mics, headphones and a neon sign on the desk.
-- **Hosts:** Buzz and Sage host together at the desk, every episode, bantering, reacting to listener quit-smoking confessions, or interviewing and roasting Ciggy and Puff (studio guests or call-in villains).
-- **Framing:** short-form podcast cuts, with close-up reactions, leaning into the mic, nodding, Buzz sipping coffee, Sage holding lavender.
-- **Captions:** punchy on-screen captions for key quotes about the inhaler benefits and the quit angle.
-- **Topics:** a fresh angle every episode; the format stays the same.
+## Signature format: real-world 3D scenes (permanent, from Episode 8; replaces the podcast studio)
+- **Settings:** relatable, everyday places where people get the urge to smoke or vape, seen at object scale: inside a jacket pocket, on a car dashboard, on a pub table, at a work-break bench or office desk, trapped between sofa cushions, in a handbag, on a bedside... (any real reach-for-it spot). A new location every episode.
+- **Visual style:** high-end 3D CG feature-animation look: expressive anthropomorphic objects with realistic, tactile materials (brushed metal, matte plastic, paper, fabric, wood grain), rich cinematic lighting, shallow depth of field with soft bokeh, and believable scale around everyday human objects (keys, coins, receipts, phones, coffee cups). This is an original look for our own characters; we never copy another film's characters, scenes or designs.
+- **Heroes:** Buzz (yellow Energy inhaler) and Sage (purple Calm inhaler) ONLY, appearing together in every episode. No Dozy/Sleep.
+- **Villains:** Ciggy and/or Puff, tempting the person (or each other) in that moment.
+- **Framing:** cinematic object-scale camera work: low macro angles, slow push-ins, rack focus between characters, the human world large and soft-focused in the background (a hand, a face, a steering wheel).
+- **Captions:** full-sentence captions with the speaker's name, held long enough to read.
+- **Topics:** a fresh real-world craving moment every episode.
 
 ## THE 3 PERMANENT VIDEO RULES (apply to every episode)
 1. **Pacing & clarity: no rushed dialogue.** Nobody speaks too fast, Buzz included. Even when he's upbeat, every line is clearly spoken and easy to follow. Leave natural pauses and keep sentences crisp so each point lands.
@@ -38,7 +40,7 @@ The main takeaway is always: swapping cigarettes or vapes for our herbal aroma i
 
 ## Dialogue & tone rules (from user feedback, permanent)
 - Speech must be clear and easy to understand. Nobody rushes. Normal, unhurried speaking pace, including Buzz.
-- Talk seriously and conversationally, like a real podcast giving real advice. No rhymes, slogans or catchphrase taglines.
+- Talk seriously and conversationally, like a real conversation giving real advice. No rhymes, slogans or catchphrase taglines.
 - Character personality shows through attitude and small moments (Buzz's energy, Sage's calm), not gimmicky lines.
 - Captions show full sentences that stay on screen long enough to read, with the speaker's name. No fast word-by-word flashing.
 - Length: minimum 60 s (see rule 2).
@@ -57,7 +59,7 @@ OK to say: a habit/ritual swap, something to do with your hands and breath, clea
 Avoid: "cures addiction", "treats withdrawal", "clinically proven", "safe/healthy" as a blanket medical claim, guaranteed quit results, or presenting it as a nicotine replacement therapy.
 
 ## Show name
-THE FRESH AIR SHOW (neon sign on the desk)
+THE FRESH AIR SHOW (series name on the end card; the podcast studio is retired from Episode 8)
 
 ## Episode log (podcast era: canon starts here)
 | # | Title | Moment | Guest / caller | Twist | Status |
