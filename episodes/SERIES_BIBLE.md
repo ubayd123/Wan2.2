@@ -1,3 +1,5 @@
+> **ARCHIVED (2026-12-16):** replaced by AD_RULES.md. Kept for reference only.
+
 # Herbal Aroma Inhaler Series: Series Bible
 
 ## Product lineup (permanent, updated 2026-12-16)
