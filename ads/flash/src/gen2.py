@@ -148,6 +148,32 @@ def shot_lux_card(bgk, lines, col, size=96):
         return im
     return f
 
+# ---------- product detail shots (replace solo-ingredient pics) ----------
+def shot_detail(bgk, prod, zoom, fx, fy, drift=(0, -40), punch=True):
+    def f(k, d):
+        im = bg(bgk); p = img(prod)
+        z = zoom * (1.15 - .15 * ease(k / .2) if punch else 1.0 + .06 * k / d)
+        sc = W / p.width * z
+        px, py = fx * p.width * sc, fy * p.height * sc
+        cx = W / 2 - px + p.width * sc / 2 + drift[0] * k / d
+        cy = H / 2 - py + p.height * sc / 2 + drift[1] * k / d
+        shadow_paste(im, p, cx, cy, sc)
+        return im
+    return f
+
+def shot_lux_detail(bgk, prod, zoom, fx, fy, lines, col):
+    det = shot_detail(bgk, prod, zoom, fx, fy, (0, -70), punch=False)
+    def f(k, d):
+        im = det(k, d)
+        im.alpha_composite(Image.new('RGBA', (W, 520), (255, 255, 255, 170)), (0, 0))
+        for i, l in enumerate(lines):
+            light_text(im, [l], 150 + i * 105, 66, ease((k - .2 - i * .45) / .5), col, 6, FL if i else FMED)
+        return im
+    return f
+
+EP = {'logo': (.52, .12), 'pen': (.83, .2), 'ingr': (.5, .82), 'name': (.53, .3), '600': (.5, .93)}
+CP = {'logo': (.40, .12), 'pen': (.66, .15), 'ingr': (.37, .80), 'name': (.39, .27), '600': (.37, .93)}
+
 E, C = 'energy_cut.png', 'calm_cut.png'
 # crop images for circles (energy: beans, mint, tea ; calm: lavender, balm)
 V = {}
@@ -160,8 +186,9 @@ for p in ('energy', 'calm'):
         (2, shot_text(bgk, ['MEET'], [WHITE], 200, )),
         (3, shot_hero(bgk, cut, 1.0 if e else .97, [nm], [WHITE], 180, 260, 1130)),
         (1, shot_card('e_logo.png' if e else 'c_logo.png', 'black', .62)),
-        *[(1, shot_crop(n)) for n in (['e_beans.png', 'e_mint.png', 'e_tea.png'] if e else ['c_lav.png', 'c_balm.png'])],
-        *([] if e else [(1, shot_card('c_pens.png', 'lilac', .5))]),
+        (1, shot_detail('black', cut, 2.6, *(EP if e else CP)['logo'])),
+        (1, shot_detail(bgk, cut, 2.4, *(EP if e else CP)['pen'])),
+        (1, shot_detail('black', cut, 2.6, *(EP if e else CP)['ingr'])),
         (4, shot_list(bgk, "WHAT'S INSIDE", ['Caffeine', 'Green Tea', 'Peppermint', 'Menthol', 'Vitamin B12'] if e else ['Lavender', 'Ashwagandha', 'L-Theanine', 'Lemon Balm'], acc, cut)),
         (1, shot_text('white', ['ZERO', 'NICOTINE'], [ORANGE if e else PURPLE, BLACK], 165)),
         (1, shot_text(bgk, ['NO', 'SMOKE'], [WHITE, BLACK], 190)),
@@ -183,7 +210,7 @@ for p in ('energy', 'calm'):
         (1, shot_word('BATTERIES', acc, BLACK)),
         (2, shot_word('JUST', BLACK, acc)),
         (4, shot_slide(bgk, cut, .95, nm, (255, 255, 255))),
-        (4, shot_grid(['e_beans.png', 'e_mint.png', 'e_tea.png', 'e_logo.png'] if e else ['c_lav.png', 'c_balm.png', 'c_pens.png', 'c_logo.png'], BLACK)),
+        *[(1, shot_detail(b_, cut, 2.7, *(EP if e else CP)[pt])) for b_, pt in (('black', 'logo'), (bgk, 'name'), ('black', 'pen'), (bgk, 'ingr'))],
         (4, shot_stack(['CAFFEINE', 'GREEN TEA', 'PEPPERMINT', 'VITAMIN B12'] if e else ['LAVENDER', 'ASHWAGANDHA', 'L-THEANINE', 'LEMON BALM'], BLACK, [WHITE, acc])),
         (2, shot_word('600', base, WHITE)),
         (2, shot_word('USES', BLACK, acc)),
@@ -198,8 +225,7 @@ for p in ('energy', 'calm'):
     V[f'{p}_C'] = dict(bpm=100, flash='soft', music='soft', shots=[
         (4, shot_lux_card('white', ['the 3pm wall.' if e else 'long day.', 'you know the one.'], (40, 34, 30), 100)),
         (4, shot_lux('white', cut, .95 if e else .92, [nm], acc, 120, 300, 1150, 'AROMA DIFFUSER')),
-        (6, shot_botanicals(lbg, ['e_beans.png', 'e_mint.png', 'e_tea.png'] if e else ['c_lav.png', 'c_balm.png'],
-                            ['Caffeine', 'Peppermint', 'Green Tea'] if e else ['Lavender', 'Lemon Balm'], (50, 40, 36))),
+        (6, shot_lux_detail('white', cut, 2.3, *(EP if e else CP)['ingr'], ['what\'s inside'] + (['caffeine · green tea', 'peppermint · menthol · B12'] if e else ['lavender · ashwagandha', 'l-theanine · lemon balm']), (40, 34, 30))),
         (4, shot_lux_card('white', ['zero nicotine.', 'zero smoke.', 'no batteries.'], (40, 34, 30), 100)),
         (3, shot_lux(lbg, cut, 1.0 if e else .97, ['600 USES'], (40, 34, 30), 96, 300, 1180)),
         (5, shot_end('white', cut, .85, acc, f'{nm}  ·  AROMA DIFFUSER', dark=False)),
@@ -216,7 +242,10 @@ V['both_B'] = dict(bpm=140, flash='invert', music='hard', shots=[
     (2, shot_word('JUST', BLACK, LILAC)),
     (4, shot_slide('orange', E, .95, 'ENERGY', WHITE)),
     (4, shot_slide('purple', C, .92, 'CALM', WHITE)),
-    (4, shot_grid(['e_beans.png', 'c_lav.png', 'e_mint.png', 'c_balm.png'], BLACK)),
+    (1, shot_detail('black', E, 2.7, *EP['logo'])),
+    (1, shot_detail('black', C, 2.7, *CP['logo'])),
+    (1, shot_detail('orange', E, 2.5, *EP['pen'])),
+    (1, shot_detail('purple', C, 2.5, *CP['pen'])),
     (4, shot_stack(['ENERGY', 'FOR THE DAY.', 'CALM', 'FOR THE NIGHT.'], BLACK, [GOLD, WHITE, LILAC, WHITE])),
     (2, shot_word('600', ORANGE, WHITE)),
     (2, shot_word('USES', PURPLE, WHITE)),
