@@ -17,17 +17,19 @@ def shimmer():
 def add(L,x,t,g=1):
     i=int(t*SR); j=min(len(L),i+len(x))
     if 0<=i<len(L): L[i:j]+=x[:j-i]*g
-key=sys.argv[1]; meta=json.load(open(f'v_{key}.json'))
-sty={'punch':'punch','hard':'hard','soft':'soft'}[meta['music']]
-subprocess.run(['python3','music.py',str(meta['dur']),f'm_{key}.wav',str(meta['bpm']),sty,str(meta['end_beats'])],check=True)
-a,_=sf.read(f'm_{key}.wav'); np.random.seed(5)
-M=a.copy()
-td=meta['td']
-for c in meta['cuts'][:-1]:
-    w=whoosh(td+.1,.35 if sty=='soft' else .5); add(M[:,0],w,c-.05); add(M[:,1],np.roll(w,80),c-.05)
-for l in meta['lands']:
-    th=thud(1.0 if sty!='soft' else .6); add(M[:,0],th,l); add(M[:,1],th,l)
-    if sty=='soft':
-        s=shimmer(); add(M[:,0],s,l); add(M[:,1],s,l+.01)
-M=np.tanh(M*1.1); M/=np.abs(M).max()*1.1
-sf.write(f'a_{key}.wav',M,SR)
+if __name__=='__main__':
+    key=sys.argv[1]; meta=json.load(open(f'v_{key}.json'))
+    sty={'punch':'punch','hard':'hard','soft':'soft'}[meta['music']]
+    subprocess.run(['python3','music.py',str(meta['dur']),f'm_{key}.wav',str(meta['bpm']),sty,str(meta['end_beats'])],check=True)
+    a,_=sf.read(f'm_{key}.wav'); np.random.seed(5)
+    M=a.copy()
+    td=meta['td']
+    for c in meta['cuts'][:-1]:
+        w=whoosh(td+.1,.35 if sty=='soft' else .5); add(M[:,0],w,c-.05); add(M[:,1],np.roll(w,80),c-.05)
+    for l in meta['lands']:
+        th=thud(1.0 if sty!='soft' else .6); add(M[:,0],th,l); add(M[:,1],th,l)
+        if sty=='soft':
+            s=shimmer(); add(M[:,0],s,l); add(M[:,1],s,l+.01)
+    M=np.tanh(M*1.1); M/=np.abs(M).max()*1.1
+    sf.write(f'a_{key}.wav',M,SR)
+    
