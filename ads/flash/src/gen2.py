@@ -205,6 +205,25 @@ for p in ('energy', 'calm'):
         (5, shot_end('white', cut, .85, acc, f'{nm}  ·  AROMA DIFFUSER', dark=False)),
     ])
 
+# ----- B: STROBE, both products together -----
+V['both_B'] = dict(bpm=140, flash='invert', music='hard', shots=[
+    (1, shot_word('NO', BLACK, WHITE)),
+    (1, shot_word('NICOTINE', ORANGE, WHITE)),
+    (1, shot_word('NO', BLACK, WHITE)),
+    (1, shot_word('SMOKE', PURPLE, WHITE)),
+    (1, shot_word('NO', BLACK, WHITE)),
+    (1, shot_word('BATTERIES', GOLD, BLACK)),
+    (2, shot_word('JUST', BLACK, LILAC)),
+    (4, shot_slide('orange', E, .95, 'ENERGY', WHITE)),
+    (4, shot_slide('purple', C, .92, 'CALM', WHITE)),
+    (4, shot_grid(['e_beans.png', 'c_lav.png', 'e_mint.png', 'c_balm.png'], BLACK)),
+    (4, shot_stack(['ENERGY', 'FOR THE DAY.', 'CALM', 'FOR THE NIGHT.'], BLACK, [GOLD, WHITE, LILAC, WHITE])),
+    (2, shot_word('600', ORANGE, WHITE)),
+    (2, shot_word('USES', PURPLE, WHITE)),
+    (2, shot_stack(['SAME HABIT.', 'NO NICOTINE.'], BLACK, [GOLD, LILAC])),
+    (6, shot_end('black', 'duo_cut.png', .52, GOLD, 'ENERGY  ·  CALM')),
+])
+
 def render(key):
     cfg = V[key]; beat = 60 / cfg['bpm']; shots = cfg['shots']
     out = f'{D}/v_{key}'; os.makedirs(out, exist_ok=True)
