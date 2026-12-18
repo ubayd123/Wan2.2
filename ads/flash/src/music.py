@@ -1,5 +1,6 @@
 import sys, numpy as np, soundfile as sf
 SR=44100; BPM=120; B=60/BPM
+STYLE='punch'
 def tone(f,d,typ='saw'):
     t=np.arange(int(d*SR))/SR
     if typ=='sin': return np.sin(2*np.pi*f*t)
@@ -35,26 +36,35 @@ def mix(out,x,t,g=1):
     i=int(t*SR); j=min(len(out),i+len(x))
     if i<len(out): out[i:j]+=x[:j-i]*g
 def main(dur,path,hook=2,end_beats=5,root=57):
-    N=int((dur+1.5)*SR); L=np.zeros(N); np.random.seed(3)
-    chords=[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]]  # i VI III VII (minor)
-    mix(L,riser(hook*B),0,.8)
-    mix(L,impact(),hook*B,1.0)
-    nb=int(dur/B)
+    N=int((dur+2.5)*SR); L=np.zeros(N); np.random.seed(3)
+    chords=[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]]
+    nb=int(round(dur/B)); soft=STYLE=='soft'; hard=STYLE=='hard'
+    if STYLE=='punch':
+        mix(L,riser(hook*B),0,.8); mix(L,impact(),hook*B,1.0)
+    if hard: hook=0; mix(L,impact(),0,.9)
+    if soft: hook=0
     for b in range(hook,nb):
-        t=b*B; drop_end=b>=nb-end_beats
-        mix(L,kick(),t,.9 if not drop_end else .5)
+        t=b*B; drop_end=b>=nb-end_beats; ch=chords[(b-hook)//4%4]
+        if soft:
+            if b>=4 and not drop_end: mix(L,kick(),t,.35)
+            if b%4==0:
+                pad=sum(tone(440*2**((root-69+n)/12),4*B+.5,'saw') for n in ch)/3
+                pad=lpv(pad,.04); pt=np.arange(len(pad))/SR
+                mix(L,pad*np.minimum(1,pt/.6)*np.exp(-pt/4),t,.55)
+            for j,n in enumerate([ch[0],ch[1],ch[2],ch[1]]):
+                pl=tone(440*2**((root-69+n+12)/12),.4,'sin'); mix(L,pl*env(len(pl),.004,.18),t+j*B/4,.13 if not drop_end else .07)
+            continue
+        mix(L,kick(),t,(1.0 if hard else .9) if not drop_end else .5)
         if b%2==1 and not drop_end: mix(L,clap(),t,.8)
         if not drop_end:
-            mix(L,hat(),t+B/2,.9); mix(L,hat(),t+B/4,.4); mix(L,hat(),t+3*B/4,.4)
-        ch=chords[(b-hook)//4%4]
+            for q in ((0.25,.5,.75) if not hard else (0.25,.5,.75,.125,.375,.625,.875)): mix(L,hat(),t+q*B,.9 if q==.5 else .4)
         f0=440*2**((root-69+ch[0]-12)/12)
-        bass=tone(f0,B*.9,'saw'); bass=lpv(bass,.06)*env(len(bass),.005,.25)
-        mix(L,bass,t,.5)
+        bass=tone(f0,B*.9,'saw'); bass=lpv(bass,.06 if not hard else .1)*env(len(bass),.005,.25)
+        mix(L,bass,t,.5 if not hard else .65)
         for e in (0,.5) if not drop_end else (0,):
             st=sum(lpv(tone(440*2**((root-69+n+12)/12),B*.45),.25) for n in ch)/3
             mix(L,st*env(len(st),.003,.09),t+e*B,.28)
-    # end impact + pad
-    mix(L,impact(),(nb-end_beats)*B,.7)
+    if not soft: mix(L,impact(),(nb-end_beats)*B,.7)
     pad=sum(tone(440*2**((root-69+n)/12),end_beats*B+1.5,'sin') for n in [0,3,7,12])/4
     pt=np.arange(len(pad))/SR; mix(L,pad*np.minimum(1,pt/.3)*np.exp(-pt/3)*.25,(nb-end_beats)*B)
     L=L[:int(dur*SR)]
@@ -63,4 +73,5 @@ def main(dur,path,hook=2,end_beats=5,root=57):
     st=np.stack([L,np.roll(L,60)],1)
     sf.write(path,st,SR)
 if __name__=='__main__':
-    main(float(sys.argv[1]),sys.argv[2])
+    if len(sys.argv)>3: BPM=float(sys.argv[3]); B=60/BPM; STYLE=sys.argv[4]
+    main(float(sys.argv[1]),sys.argv[2],end_beats=int(sys.argv[5]) if len(sys.argv)>5 else 5)
