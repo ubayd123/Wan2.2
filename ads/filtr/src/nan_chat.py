@@ -78,13 +78,12 @@ def layout(msgs):
         nxt = msgs[i + 1][0] if i + 1 < len(msgs) else None
         nwho = ('me' if nxt.startswith('me') else 'nan') if nxt and nxt != 'ts' else None
         if prev is not None: y += 8 if prev == who else 30
-        if kind == 'me_photo':
+        if kind.endswith('_photo'):
             if len(m) > 2 and m[2]: y += 26
-            pw, ph = 736, 552; items.append(('photo', y, (m[1], pw, ph, m[2] if len(m) > 2 else None))); y += ph
+            pw, ph = CFG.get('photo', (736, 552)); items.append(('photo', y, (who, m[1], pw, ph, m[2] if len(m) > 2 else None))); y += ph
         else:
             lines = wrap(m[1], F(FS)); h = len(lines) * LH + 2 * PADY
-            tail = nwho != who or nxt == 'me_photo' and who != 'me'
-            if nxt == 'me_photo' and who == 'me': tail = False
+            tail = nwho != who
             items.append(('b', y, (who, lines, h, tail))); y += h
         prev = who
     return items, y
@@ -96,10 +95,10 @@ def draw_conv(img, msgs, oy):
         if kind == 'ts':
             d = ImageDraw.Draw(img)
             d.text((W / 2, y + 40), 'iMessage', font=F(33, 'SemiBold'), fill=SYS, anchor='ms')
-            tw1 = F(33, 'SemiBold').getlength('Today '); tw2 = F(33).getlength('14:02'); x = W / 2 - (tw1 + tw2) / 2
-            d.text((x, y + 84), 'Today ', font=F(33, 'SemiBold'), fill=SYS, anchor='ls'); d.text((x + tw1, y + 84), '14:02', font=F(33), fill=SYS, anchor='ls')
+            tw1 = F(33, 'SemiBold').getlength('Today '); tw2 = F(33).getlength(CFG['ts']); x = W / 2 - (tw1 + tw2) / 2
+            d.text((x, y + 84), 'Today ', font=F(33, 'SemiBold'), fill=SYS, anchor='ls'); d.text((x + tw1, y + 84), CFG['ts'], font=F(33), fill=SYS, anchor='ls')
         elif kind == 'photo':
-            fn, pw, ph, tap = data; x1 = W - RM; x0 = x1 - pw
+            who, fn, pw, ph, tap = data; x0, x1 = (W - RM - pw, W - RM) if who == 'me' else (LM, LM + pw)
             p = Image.open(f'{D}/{fn}').convert('RGBA').resize((pw, ph), Image.LANCZOS)
             m = Image.new('L', (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw - 1, ph - 1), RAD, fill=255)
             img.paste(p, (x0, int(y)), m)
@@ -125,7 +124,7 @@ def chevron(d, x, y, s, col, w, left=True):
 
 def status_bar(img):
     d = ImageDraw.Draw(img)
-    d.text((196, 112), '14:09', font=F(51, 'SemiBold'), fill=BLACK, anchor='ms')
+    d.text((196, 112), CFG['clock'], font=F(51, 'SemiBold'), fill=BLACK, anchor='ms')
     # signal bars
     bx, by = 958, 112
     for i in range(4):
@@ -150,7 +149,7 @@ def header(img):
     # back button with unread badge
     chevron(d, 58, 262, 34, IOS, 10)
     d.rounded_rectangle((96, 236, 160, 290), 27, fill=IOS)
-    d.text((128, 274), '3', font=F(36, 'SemiBold'), fill=WHITE, anchor='ms')
+    d.text((128, 274), CFG['badge'], font=F(36, 'SemiBold'), fill=WHITE, anchor='ms')
     # avatar
     cx, cy, r = W / 2, 250, 72
     av = Image.new('RGBA', (2 * r, 2 * r)); ad = ImageDraw.Draw(av)
@@ -159,8 +158,8 @@ def header(img):
         ad.line((0, i, 2 * r, i), fill=c + (255,))
     m = Image.new('L', (2 * r, 2 * r), 0); ImageDraw.Draw(m).ellipse((0, 0, 2 * r - 1, 2 * r - 1), fill=255)
     img.paste(av, (int(cx - r), int(cy - r)), m)
-    d.text((cx, cy + 22), 'N', font=F(64, 'SemiBold'), fill=WHITE, anchor='ms')
-    name = 'Nan ❤️'; f = F(36); tw = tlen(name, f)
+    d.text((cx, cy + 22), CFG['initial'], font=F(64, 'SemiBold'), fill=WHITE, anchor='ms')
+    name = CFG['name']; f = F(36); tw = tlen(name, f)
     x = cx - (tw + 26) / 2; tdraw(img, x, 378, name, f, BLACK)
     chevron(d, x + tw + 18, 366, 11, (170, 170, 175), 5, left=False)
     # facetime
@@ -179,27 +178,44 @@ def input_bar(img):
     d.arc((mx - 20, cy - 16, mx + 20, cy + 18), 0, 180, fill=(150, 150, 156), width=5)
     d.line((mx, cy + 18, mx, cy + 28), fill=(150, 150, 156), width=5)
 
-MSGS = [
-    ('ts',),
-    ('me', 'Nan look what I got'),
-    ('me_photo', 'pens_photo.jpg', 'heart'),
-    ('nan', 'Is that one of them vapes'),
-    ('me', 'No Nan it’s herbal'),
-    ('me', 'No nicotine, no battery, nothing'),
-    ('nan', 'So its a pen'),
-    ('me', 'Kind of'),
-    ('nan', 'Does it write'),
-    ('me', 'No'),
-    ('nan', 'Then whats the point love'),
-    ('nan', 'Get me the purple one. Matches my coat. Love Nan xx 💜'),
-]
+CONFIGS = {
+    'nan': dict(name='Nan ❤️', initial='N', badge='3', clock='14:09', ts='14:02', out='nan_texts.png', msgs=[
+        ('ts',),
+        ('me', 'Nan look what I got'),
+        ('me_photo', 'pens_photo.jpg', 'heart'),
+        ('nan', 'Is that one of them vapes'),
+        ('me', 'No Nan it’s herbal'),
+        ('me', 'No nicotine, no battery, nothing'),
+        ('nan', 'So its a pen'),
+        ('me', 'Kind of'),
+        ('nan', 'Does it write'),
+        ('me', 'No'),
+        ('nan', 'Then whats the point love'),
+        ('nan', 'Get me the purple one. Matches my coat. Love Nan xx 💜')]),
+    'dad': dict(name='Dad', initial='D', badge='12', clock='18:52', ts='18:47', out='dad_texts.png', photo=(680, 510), msgs=[
+        ('ts',),
+        ('nan_photo', 'dad_photo.jpg'),
+        ('nan', 'Whats this in your room'),
+        ('nan', 'Why you been vaping'),
+        ('me', 'It’s not a vape Dad 😭'),
+        ('me', 'Herbal. No nicotine. No battery'),
+        ('nan', 'I wasn’t born yesterday'),
+        ('me', 'Smell it then'),
+        ('nan', 'Smells like a mint humbug'),
+        ('me', 'Told you'),
+        ('nan', 'Right. Keeping the orange one'),
+        ('me', 'DAD'),
+        ('nan', 'You’re 27. Tidy your room')]),
+}
 
 if __name__ == '__main__':
-    items, total = layout(MSGS)
-    oy = (INPUT_T - 34) - total               # bottom message sits just above the input bar
-    oy = min(oy, HEADER_B + 40)
-    img = Image.new('RGBA', (W, H), WHITE + (255,))
-    draw_conv(img, MSGS, oy)
-    header(img); input_bar(img)
-    img.convert('RGB').save(f'{D}/nan_texts.png', optimize=True)
-    print('total', total, 'oy', oy)
+    import sys
+    for key in sys.argv[1:] or ['nan']:
+        CFG = CONFIGS[key]; MSGS = CFG['msgs']
+        items, total = layout(MSGS)
+        oy = min((INPUT_T - 34) - total, HEADER_B + 40)
+        img = Image.new('RGBA', (W, H), WHITE + (255,))
+        draw_conv(img, MSGS, oy)
+        header(img); input_bar(img)
+        img.convert('RGB').save(f'{D}/{CFG["out"]}', optimize=True)
+        print(key, 'total', total, 'oy', oy)

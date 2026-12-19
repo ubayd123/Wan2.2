@@ -50,13 +50,14 @@ def place(base, p, cx, cy):
         base.alpha_composite(pad, (int(cx - p.width / 2 - 60 + off[0]), int(cy - p.height / 2 - 60 + off[1])))
     base.alpha_composite(p, (int(cx - p.width / 2), int(cy - p.height / 2)))
 
-im = wood()
-place(im, pen('pen_energy.png', 1180, -81), 790, 505)
-place(im, pen('pen_calm.png', 1180, -75), 815, 745)
-# warm room light, slight softness, sensor noise
-arr = np.asarray(im.convert('RGB')).astype(float)
-arr = arr * np.array([1.03, 1.0, .95])
-arr += rng.normal(0, 3.2, arr.shape)
-out = Image.fromarray(np.clip(arr, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.7))
-out.save('/tmp/claude-0/s/980674709195/scratchpad/nan/pens_photo.jpg', quality=82)
-print('photo ok')
+if __name__ == "__main__":
+    im = wood()
+    place(im, pen('pen_energy.png', 1180, -81), 790, 505)
+    place(im, pen('pen_calm.png', 1180, -75), 815, 745)
+    # warm room light, slight softness, sensor noise
+    arr = np.asarray(im.convert('RGB')).astype(float)
+    arr = arr * np.array([1.03, 1.0, .95])
+    arr += rng.normal(0, 3.2, arr.shape)
+    out = Image.fromarray(np.clip(arr, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.7))
+    out.save('/tmp/claude-0/s/980674709195/scratchpad/nan/pens_photo.jpg', quality=82)
+    print('photo ok')
