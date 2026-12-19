@@ -1,6 +1,6 @@
 # filttr viral batch: posting guide
 
-There are 9 videos, and each comes with 3 different openings (A, B, C), so 27 files in total.
+There are 10 videos. Videos 01–10 (no 02) each come with 3 different openings (A, B, C), so 27 files. Video 11 (hold your breath, 49 s) has one version.
 Each file has a no-music version in `no_music/`, so you can add a trending sound in the TikTok editor.
 Every video ends with both pens, the filttr logo, "ENERGY · CALM", "Nicotine-free herbal aroma diffuser" and "Not a stop-smoking product".
 
@@ -27,10 +27,12 @@ Use the same base tags on every video: `#filttr #nicotinefree #herbal #aromather
 | 08 | Hands diary | What did your hands do? Wrong answers only. | Mine tried to hit a highlighter. In a meeting. | #relatable |
 | 09 | The loop | How many times did you watch? Be honest. | Watch it twice. Watch the ring. | #loop #satisfying |
 | 10 | Quiz | Comment ENERGY or CALM. | Mostly left = Energy. Mostly right = Calm. What did you get? | #quiz #whichoneareyou |
+| 11 | Hold your breath (35 s) | How far did you get? Be honest. | Comment the number you breathed on. I got to 4. | #breathe #35seconds |
 
 ## Keep it compliant (UK CAP Code and TikTok)
 
 - Never say or tag "quit", "stop smoking", "helps you quit" or "#quitvaping". In the UK those are medicinal claims, and TikTok suppresses them.
 - Don't film real cigarettes or vapes next to these videos. The videos show text only.
+- Video 11: don't tag it #challenge or #holdyourbreathchallenge. TikTok is strict on breath-holding "challenges". Keep the "Stop if you feel dizzy" line in.
 - If anyone asks in the comments, the safe answer is: "It's a nicotine-free herbal aroma diffuser. No battery, no vapour. Not a stop-smoking product."
 - The openings of 01 (all three), 04 (all three) and 08 A and C name vaping. If TikTok limits reach on those, post 03, 05, 06, 07, 09, 10 or 08-B first. Their openings don't name vaping.
