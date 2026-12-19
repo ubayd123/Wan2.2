@@ -129,8 +129,8 @@ if cue['name'] == 'countdown':
 if cue['name'] == 'rules':
     for tl in cue['labels']:
         for j in range(7): add(FX, click() * rng.uniform(.6, 1.), tl + j * .043, .45)
-if cue['name'] == 'mirror':
-    ln = cue['lines'][3]; add(FX, thud(1.), ln['v_start'] - .02, .7)
+if any(l.get('fx') == 'crack' for l in cue['lines']):
+    ln = next(l for l in cue['lines'] if l.get('fx') == 'crack'); add(FX, thud(1.), ln['v_start'] - .02, .7)
     sh = bp(noise(.6), 2500, 9000) * np.exp(-tt(.6) / .12); add(FX, sh, ln['v_start'], .35)
 add(FX, shimmer(1.), T_END + .2); add(FX, pop(.5), T_END + .75)
 # ------------------------------------------------------------------ mix

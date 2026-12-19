@@ -19,7 +19,9 @@ for name in sys.argv[1:]:
         l0 = l1 = t
         if ln['lsp']:
             la, sr = synth(ln['lsp'], 1.15); clips.append((t, la)); l1 = t + len(la) / sr; t = l1 + .12
-        va, sr = synth(ln['sp'], 1.1); v0 = t; v1 = t + len(va) / sr; clips.append((v0, va))
+        va, sr = synth(ln['sp'], 1.1)
+        if ln.get('cut'): va = va[:int(ln['cut'] * sr)]; va = va * np.minimum(1, (len(va) - np.arange(len(va))) / (.02 * sr))
+        v0 = t; v1 = t + len(va) / sr; clips.append((v0, va))
         segs, _ = asr.transcribe(to16(va, sr), word_timestamps=True, beam_size=5, language='en')
         ws = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]; cw = ln['text'].split()
         if len(ws) == len(cw): vw = [dict(w=c, s=round(v0 + x[1], 3)) for c, x in zip(cw, ws)]

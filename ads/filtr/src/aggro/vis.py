@@ -35,6 +35,8 @@ def crack_layer():
         pts = [(c[0] + r * math.cos(a) * rng.uniform(.85, 1.15), c[1] + r * math.sin(a) * rng.uniform(.85, 1.15)) for a in np.linspace(0, 2 * math.pi, 15)]
         d.line(pts, fill=(235, 240, 245, 70), width=2)
     return lay
+CR0 = next((j for j, l in enumerate(LN) if l.get('fx') == 'crack'), None)
+CR1 = next((j for j, l in enumerate(LN) if l.get('fx') == 'clear'), None)
 def layout(i):
     key = ('lay', i)
     if key in Cf._C: return Cf._C[key]
@@ -42,7 +44,7 @@ def layout(i):
     mw = 460 if side in 'LR' else 920; cx0 = {'C': W / 2, 'L': W * .25, 'R': W * .75}[side]
     cy0 = {'countdown': 1230, 'rules': 1000}.get(NAME, 960) if side == 'C' else 1000
     up = [w.upper() for w in words]
-    for size in range(170 if side == 'C' else 124, 50, -6):
+    for size in range((300 if l.get('big') else 170) if side == 'C' else 124, 50, -6):
         f = F(size, FB); sp = f.getlength(' '); lines = [[]]; wid = 0
         for j, w in enumerate(up):
             wl = f.getlength(w)
@@ -78,8 +80,8 @@ def frame(i):
         a = cached('bg', bg_static).copy() + 8 * np.exp(-((YY - ((t * 300) % (H + 400) - 200)) / 90) ** 2)
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB').convert('RGBA'); d = ImageDraw.Draw(im)
         if NAME == 'paths': d.line((W / 2, 0, W / 2, H), fill=(255, 255, 255, 90), width=3)
-        if NAME == 'mirror' and li is not None and li >= 3:
-            q = t - LN[3]['v_start']
+        if li is not None and CR0 is not None and li >= CR0 and (CR1 is None or li < CR1):
+            q = t - LN[CR0]['v_start']
             if q >= 0: im.alpha_composite(Cf.alpha(cached('crack', crack_layer), min(1, q / .05)))
         if li is not None:
             l = LN[li]
