@@ -192,7 +192,7 @@ CONFIGS = {
         ('me', 'No'),
         ('nan', 'Then whats the point love'),
         ('nan', 'Get me the purple one. Matches my coat. Love Nan xx 💜')]),
-    'dad': dict(name='Dad', initial='D', badge='12', clock='18:52', ts='18:47', out='dad_texts.png', photo=(680, 510), msgs=[
+    'dad': dict(name='Dad', initial='D', badge='12', clock='18:52', ts='18:47', out='dad_texts.png', photo=(592, 444), msgs=[
         ('ts',),
         ('nan_photo', 'dad_photo.jpg'),
         ('nan', 'Whats this in your room'),
@@ -200,9 +200,9 @@ CONFIGS = {
         ('me', 'It’s not a vape Dad 😭'),
         ('me', 'Herbal. No nicotine. No battery'),
         ('nan', 'I wasn’t born yesterday'),
-        ('me', 'Smell it then'),
-        ('nan', 'Smells like a mint humbug'),
-        ('me', 'Told you'),
+        ('me', 'Go on then, puff it'),
+        ('nan', 'Wheres the smoke'),
+        ('me', 'There’s no smoke Dad, it’s an aroma inhaler'),
         ('nan', 'Right. Keeping the orange one'),
         ('me', 'DAD'),
         ('nan', 'You’re 27. Tidy your room')]),
