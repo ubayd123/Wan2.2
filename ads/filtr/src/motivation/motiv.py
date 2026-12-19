@@ -253,7 +253,8 @@ def phone(t, d):
     im = base.copy(); t_abs = SC[3][1] + t
     t_gone = WT('l6', 3)                                  # "nobody"
     for k, c in enumerate(cards):
-        ti = .05 + k * .3; to = t_gone + k * .12
+        gap = min(.3, (t_gone - SC[3][1] - .3) / 4)          # all cards in before "nobody"
+        ti = .05 + k * gap; to = t_gone + k * .12
         if t < ti: continue
         a = ease((t - ti) / .22) * (1 - ease((t_abs - to) / .35)); y = oy + 760 + k * 166 + 50 * (1 - ease((t - ti) / .25)) - 60 * ease((t_abs - to) / .35)
         if a <= .01: continue

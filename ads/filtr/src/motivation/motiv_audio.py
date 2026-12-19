@@ -24,15 +24,16 @@ def seg_env(t0, t1, fi=.04, fo=.04):
 # ------------------------------------------------------------------ voice: warm, present, lightly compressed
 v, vsr = sf.read(f'{SP}/vo/voice.wav')
 v = resample_poly(v, 147, 80)[:N]; v = np.pad(v, (0, N - len(v)))
-v = hpf(v, 75); v = v + .32 * lpf(v, 200) + .22 * bp(v, 2600, 5200)
-env = np.abs(v); a_, r_ = math.exp(-1 / (.004 * SR)), math.exp(-1 / (.12 * SR))
+v = hpf(v, 80); v = v + .16 * bp(v, 2500, 5000)         # tonal match is baked into voice.wav; extra bite for a punchier read
+env = np.abs(v); a_, r_ = math.exp(-1 / (.003 * SR)), math.exp(-1 / (.09 * SR))
 e = np.zeros(N); s = 0.
-for i in range(N):            # peak follower (attack 4 ms / release 120 ms)
+for i in range(N):            # peak follower (attack 3 ms / release 90 ms)
     x = env[i]; s = a_ * s + (1 - a_) * x if x > s else r_ * s + (1 - r_) * x; e[i] = s
-thr = .12; g = np.where(e > thr, (thr / np.maximum(e, 1e-9)) ** (1 - 1 / 3.5), 1.)
+thr = .09; g = np.where(e > thr, (thr / np.maximum(e, 1e-9)) ** (1 - 1 / 4.5), 1.)
 v = v * g; v /= np.abs(v).max() / .85
+v = np.tanh(1.8 * v) / np.tanh(1.8 * .85) * .85          # light saturation for grit
 room = np.random.default_rng(3).standard_normal(int(.5 * SR)) * np.exp(-np.arange(int(.5 * SR)) / SR / .09)
-v = v + .07 * fftconvolve(v, lpf(room, 4000))[:N] / np.abs(room).sum() * 40
+v = v + .045 * fftconvolve(v, lpf(room, 4000))[:N] / np.abs(room).sum() * 40
 venv = np.convolve(np.abs(v), np.ones(int(.03 * SR)) / int(.03 * SR), 'same')
 duck_env = np.zeros(N); s = 0.; rr = math.exp(-1 / (.35 * SR)); aa = math.exp(-1 / (.02 * SR))
 for i in range(0, N):
@@ -152,7 +153,8 @@ for j in range(300):
         lo, hi = (mid, hi) if val < u else (lo, mid)
     tt = SCN['clock'] + lo * d; speed = 6 * lo * (1 - lo)
     add(AMB, ctick(.25 + .35 * min(1., speed)), tt)
-for k in range(5): add(AMB, pbuzz(), SCN['phone'] + .05 + k * .3)
+PGAP = min(.3, (LN['l6']['words'][3]['s'] - SCN['phone'] - .3) / 4)
+for k in range(5): add(AMB, pbuzz(), SCN['phone'] + .05 + k * PGAP)
 for s_ in range(4):
     tt = SCN['clockw'] + s_
     if tt < SCN['black']: add(AMB, ctick(1.), tt)
@@ -166,7 +168,7 @@ def ir(sec, seed):
 IRL, IRR = ir(2.6, 1), ir(2.6, 2)
 def verb(x, wet):
     return np.stack([x + wet * fftconvolve(x, IRL)[:N], x + wet * fftconvolve(x, IRR)[:N]], 1)
-ducked = SCORE * (1 - .5 * duck_env)
+ducked = SCORE * (1 - .6 * duck_env)
 MUS = verb(ducked, .9)
 FXS = verb(FX, .35); AMBS = np.stack([AMB, AMB], 1)
 VOX = np.stack([v, v], 1)
