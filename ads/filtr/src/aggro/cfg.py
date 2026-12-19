@@ -40,11 +40,11 @@ VIDEOS = {
     L('RULE 04', 'Rule four.', 'No smoke. No vapour. No battery.', pause=.45, acc=[1, 3, 5]),
     L('RULE 05', 'Rule five.', 'filttr.', 'Filter.', pause=0., acc=[0]),
  ]),
- 'stop': dict(title='stop', tint=(24, 9, 9), lines=[
-    L(None, None, 'Stop.', 'Stop right there.', cut=.3, pause=.55, acc=[0], fx='crack', big=True),
+ 'stop': dict(title='stop', tint=(24, 9, 9), speed=1.2, lines=[
+    L(None, None, 'Stop.', 'Stop right there.', cut=.27, pause=.55, acc=[0], fx='crack', big=True),
     L(None, None, 'What are you doing?', pause=.35, acc=[3]),
     L(None, None, "It's nearly 2027.", "It's nearly twenty twenty-seven.", pause=.3, acc=[2]),
-    L(None, None, "And you're still inhaling this rubbish?", pause=.55, acc=[3, 5]),
+    L(None, None, "And you're still inhaling this f*cking sh*t?", "And you're still inhaling this fucking shit?", pause=.55, acc=[3, 5, 6]),
     L(None, None, "It's time to make a change.", pause=.45, acc=[4, 5], fx='clear'),
     L(None, None, 'Keep the habit.', pause=.2, acc=[2]),
     L(None, None, 'Lose the nicotine.', pause=.45, acc=[2]),

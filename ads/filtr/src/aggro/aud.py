@@ -33,7 +33,8 @@ for i in range(N):
     x = env[i]; s = a_ * s + (1 - a_) * x if x > s else r_ * s + (1 - r_) * x; e[i] = s
 thr = .09; g = np.where(e > thr, (thr / np.maximum(e, 1e-9)) ** (1 - 1 / 4.5), 1.)
 v = v * g; v /= np.abs(v).max() / .85
-v = np.tanh(2.0 * v) / np.tanh(2.0 * .85) * .85
+DRV = 2.7 if NAME == 'stop' else 2.0
+v = np.tanh(DRV * v) / np.tanh(DRV * .85) * .85
 room = rng.standard_normal(int(.4 * SR)) * np.exp(-tt(.4) / .07)
 v = v + .04 * fftconvolve(v, lpf(room, 4000))[:N] / np.abs(room).sum() * 40
 venv = np.convolve(np.abs(v), np.ones(int(.03 * SR)) / int(.03 * SR), 'same')
@@ -94,6 +95,55 @@ br = sum(saw(f, d_e) for f in (A1, A1 * 1.5, A1 * 2, A1 * 2.003, A1 * 2 * 2 ** (
 br = lpf(br, 700, 2) * np.minimum(1, tt(d_e) / .02) * np.exp(-tt(d_e) / 1.1)
 add(SCORE, br * .45, T_END); add(SCORE, kick(1.2), T_END); add(SCORE, sub(A1 / 2 * 1.0, 1.6, .9), T_END)
 
+
+# ------------------------------------------------------------------ STOP: hard phonk/drill beat, 145 bpm
+if NAME == 'stop':
+    B = 60 / 145; s16 = B / 4; g0 = ST[1] - .02; brk0 = ST[4] - .02; brk1 = ST[5] - .02
+    G1 = 49.0
+    def k808(f, d, g=1.):
+        t = tt(d); fr = f + 160 * np.exp(-t * 38); ph = 2 * np.pi * np.cumsum(fr) / SR
+        y = np.sin(ph) * np.minimum(1, t / .002) * np.exp(-t / (d * .55)); return np.tanh(3.2 * y) * g
+    def clap(g=1.):
+        y = np.zeros(int(.3 * SR))
+        for o in (0, .011, .022):
+            j = int(o * SR); n = bp(noise(.3), 900, 7000) * np.exp(-tt(.3) / (.06 if o == .022 else .008)); y[j:] += n[:len(y) - j]
+        return np.tanh(2 * y) * g
+    def punch(g=1.):
+        t = tt(.18); return np.tanh(5 * np.sin(2 * np.pi * np.cumsum(60 + 200 * np.exp(-t * 60)) / SR) * np.exp(-t * 22)) * g
+    def bell(f, d, g=1.):
+        t = tt(d); m = np.sin(2 * np.pi * f * 3.5 * t) * 2.2 * np.exp(-t * 9)
+        y = np.sin(2 * np.pi * f * t + m) * np.exp(-t / .22) * np.minimum(1, t / .002); return y * g
+    SC = np.zeros(N)
+    # pre-beat: dark drone under "Stop."
+    SC += bed * .8 * (T < g0)
+    riff = [7, 8, 7, 3, 7, 8, 10, 8]                      # semitones over G (phrygian, menacing)
+    kpat = {0: 0, 7: 0, 10: 0}                             # drill bounce
+    bars = int((T_END - g0) / (16 * s16)) + 2
+    for k in range(bars * 16):
+        t16 = g0 + k * s16
+        if t16 >= T_END - .01: break
+        if brk0 <= t16 < brk1: continue
+        pos = k % 16; bar = k // 16
+        hv = .28 if pos % 2 == 0 else .18
+        add(SC, hat(hv, .03), t16)
+        if pos in (14, 15) and bar % 2 == 1:                 # triplet roll into the next bar
+            for r in range(3): add(SC, hat(.2, .02), t16 + r * s16 / 3)
+        if pos in kpat or (pos == 3 and bar % 2 == 1):
+            nxt = min([p for p in list(kpat) + [16] if p > pos]); d = (nxt - pos) * s16
+            add(SC, k808(G1 * (2 ** (-2 / 12) if bar % 4 == 3 and pos == 10 else 1), max(d, .2) * 1.05, .9), t16); add(SC, punch(.7), t16)
+        if pos in (4, 12): add(SC, clap(.75), t16)
+        if pos % 2 == 0: add(SC, bell(196 * 2 ** (riff[(pos // 2)] / 12) * (1 if bar % 2 == 0 else 1), .3, .16), t16)
+    # break: everything drops, reverse swell into the slam on "Keep the habit"
+    d_b = brk1 - brk0
+    if d_b > .2:
+        sw = noise(d_b); segs = np.array_split(sw, 16)
+        sw = np.concatenate([lpf(sg, 400 + 8000 * (j / 15) ** 2) for j, sg in enumerate(segs)]) * (tt(d_b) / d_b) ** 2.5
+        add(SC, sw * .5 + sweep(80, 600, d_b, 2.) * (tt(d_b) / d_b) ** 2 * .25, brk0)
+        add(SC, punch(1.), brk1); add(SC, k808(G1 / 1.0, .9, 1.), brk1)
+    add(SC, (rz * .35 + rt * .6), t_drop)
+    add(SC, br * .45, T_END); add(SC, k808(G1, 1.6, 1.1), T_END); add(SC, punch(1.2), T_END)
+    SCORE = SC
+
 # ------------------------------------------------------------------ SFX
 FX = np.zeros(N)
 def click():
@@ -139,7 +189,7 @@ def verb(x, sec=1.8, wet=.25, seed=3):
     r = lpf(r, 4500); r[:int(.01 * SR)] = 0; r /= np.sqrt((r ** 2).sum())
     return x + wet * fftconvolve(x, r)[:N]
 def norm(x, pk): return x / max(1e-9, np.abs(x).max()) * pk
-MUS = norm(verb(SCORE * (1 - .6 * duck), 1.6, .3), .5)
+MUS = norm(verb(SCORE * (1 - .6 * duck), 1.6, .3), .5) if NAME != 'stop' else norm(verb(SCORE * (1 - .38 * duck), .9, .12), .62)
 FXS = norm(verb(FX, 1.2, .2, 5), .8)
 VOX = v
 A = VOX * .95 + MUS + FXS
