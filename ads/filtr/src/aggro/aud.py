@@ -27,13 +27,14 @@ def sweep(f0, f1, d, curve=1.):
 # ------------------------------------------------------------------ voice: punchy, gritty, dry
 v, vsr = sf.read(f'{D}/voice.wav')
 v = resample_poly(v, 147, 80)[:N]; v = np.pad(v, (0, N - len(v)))
-v = hpf(v, 85); v = v + .18 * bp(v, 2500, 5000)
+v = hpf(v, 85); v = v + (.0 if NAME == 'stop' else .18) * bp(v, 2500, 5000)
+if NAME == 'stop': v = lpf(v, 9000, 2) + .12 * bp(v, 180, 450)        # darker, close-mic like the reference
 env = np.abs(v); a_, r_ = math.exp(-1 / (.003 * SR)), math.exp(-1 / (.09 * SR)); e = np.zeros(N); s = 0.
 for i in range(N):
     x = env[i]; s = a_ * s + (1 - a_) * x if x > s else r_ * s + (1 - r_) * x; e[i] = s
 thr = .09; g = np.where(e > thr, (thr / np.maximum(e, 1e-9)) ** (1 - 1 / 4.5), 1.)
 v = v * g; v /= np.abs(v).max() / .85
-DRV = 2.7 if NAME == 'stop' else 2.0
+DRV = 2.2 if NAME == 'stop' else 2.0
 v = np.tanh(DRV * v) / np.tanh(DRV * .85) * .85
 room = rng.standard_normal(int(.4 * SR)) * np.exp(-tt(.4) / .07)
 v = v + .04 * fftconvolve(v, lpf(room, 4000))[:N] / np.abs(room).sum() * 40
