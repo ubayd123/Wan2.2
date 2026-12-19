@@ -1,7 +1,7 @@
 """filttr: HOLD YOUR BREATH FOR 35 SECONDS. Frames -> vv/hold/f%04d.jpg, events -> vv/hold.json"""
 import sys, os, math, random, json
 from multiprocessing import Pool
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 import gen6 as V
 from gen6 import (W, H, FPS, F, FB, FXB, FM, ease, eio, bg, block, end_pens, TR, ebk,
                   DG, DG2, OFF, MINT, GOLD, ORANGE, RED, TEAL)
@@ -16,14 +16,47 @@ def strain_col(u):                      # u = elapsed fraction of the hold
     if u < .85: return lerp(GOLD, ORANGE, (u - .55) / .3)
     return lerp(ORANGE, RED, (u - .85) / .15)
 
-def band(im, a=1.):
-    if a <= 0: return
-    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((92, 1342, 988, 1482), 40, fill=(10, 22, 19, 235), outline=MINT + (150,), width=3)
-    d.text((W / 2, 1400), 'SMOKER? VAPER?', font=F(50, FB), fill=GOLD + (255,), anchor='ms')
-    d.text((W / 2, 1456), 'Keep the habit. Lose the nicotine.', font=F(40, FM), fill=OFF + (255,), anchor='ms')
-    if a < 1: lay.putalpha(lay.getchannel('A').point(lambda v: int(v * a)))
-    im.alpha_composite(lay)
+S_PREP = T_HOOK; S_HOLD = T_HOOK + T_PREP; S_REL = S_HOLD + HOLD     # shot start times
+# bottom band: a new line every 5 s, staggered against the cues at the top so something always changes
+BAND = [(0.0,           'SMOKER? VAPER?',         'Keep the habit. Lose the nicotine.'),
+        (S_HOLD + 2,    'ZERO NICOTINE.',         'Just a herbal aroma.'),
+        (S_HOLD + 7,    'NO SMOKE. NO VAPOUR.',   'Not a single cloud.'),
+        (S_HOLD + 12,   'NO BATTERY.',            'Nothing to charge. Ever.'),
+        (S_HOLD + 17,   'KEEPS YOUR HANDS BUSY.', 'Same hand-to-mouth habit.'),
+        (S_HOLD + 22,   'SAVES YOU MONEY.',       'Your wallet will thank you.'),
+        (S_HOLD + 27,   'ENERGY OR CALM?',        'Orange or purple. Which one are you?'),
+        (S_HOLD + 32,   'SMOKER? VAPER?',         'Keep the habit. Lose the nicotine.'),
+        (S_REL + .4,    'SAME HABIT.',            'Zero nicotine. Zero smoke. No battery.')]
+BX0, BY0, BX1, BY1 = 92, 1342, 988, 1482
+_BM = {}
+def band_mask():
+    if 'm' not in _BM:
+        m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rounded_rectangle((BX0 + 4, BY0 + 4, BX1 - 4, BY1 - 4), 36, fill=255); _BM['m'] = m
+    return _BM['m']
+def fitf(txt, size, path, maxw=836):
+    while size > 20 and F(size, path).getlength(txt) > maxw: size -= 2
+    return F(size, path)
+def band_text(d, head, sub, dy, a):
+    if a <= .01: return
+    d.text((W / 2, 1400 + dy), head, font=fitf(head, 50, FB), fill=GOLD + (int(255 * a),), anchor='ms')
+    d.text((W / 2, 1456 + dy), sub, font=fitf(sub, 40, FM), fill=OFF + (int(255 * a),), anchor='ms')
+def band(im, t):
+    i = max(n for n, b in enumerate(BAND) if b[0] <= t + 1e-6)
+    p = (t - BAND[i][0]) / .45                       # 0..1 over the change
+    fl = max(0., 1 - p / 1.4) if i > 0 else 0.      # border flashes gold on each change
+    box = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(box).rounded_rectangle((BX0, BY0, BX1, BY1), 40, fill=(10, 22, 19, 235),
+                                          outline=lerp(MINT, GOLD, fl) + (int(150 + 105 * fl),), width=3 + int(2 * fl))
+    im.alpha_composite(box)
+    txt = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(txt)
+    if i > 0 and p < 1:                              # slot-machine roll: both lines move one band-height together, never overlapping
+        x = min(1., max(0., p)) - 1; e = 1 + 1.9 * x ** 3 + .9 * x ** 2; SH = 132     # ease-out with a ~4px settle
+        band_text(d, *BAND[i - 1][1:], -SH * e, max(0., 1 - p * 1.6))
+        band_text(d, *BAND[i][1:], SH * (1 - e), min(1., p * 1.6))
+    else:
+        band_text(d, *BAND[i][1:], 0, 1.)
+    txt.putalpha(ImageChops.multiply(txt.getchannel('A'), band_mask()))
+    im.alpha_composite(txt)
 
 def dizzy(im, a=150):
     ImageDraw.Draw(im).text((W / 2, 1316), 'Stop if you feel dizzy.', font=F(30, FM), fill=(200, 214, 208, a), anchor='ms')
@@ -51,7 +84,7 @@ def hook():
         lay = V.zoom_layer(lay, 1 + .05 * (1 - ease(k / .32)))
         im.alpha_composite(lay)
         ring(im, 170, MINT, 35, nsize=170, glow_a=60)
-        dizzy(im); band(im); return im
+        dizzy(im); band(im, k); return im
     f.events = lambda s0, d: [(s0, 'hit', None)]
     return f
 
@@ -66,7 +99,7 @@ def prep():
             n = 3 - int(k / .8); ring(im, r, MINT, n, nsize=int(170 + 50 * (r - 170) / 100 + 30 * (1 - (k % .8) / .8)), glow_a=70)
         else:
             ring(im, r, MINT, 35, nsize=int(230 * max(.3, ebk((k - 2.4) / .25))), glow_a=70)
-        dizzy(im); band(im); return im
+        dizzy(im); band(im, S_PREP + k); return im
     f.events = lambda s0, d: [(s0, 'inhale', 2.5)] + [(s0 + i * .8, 'tick', None) for i in range(3)] + [(s0 + 2.4, 'hit', None)]
     return f
 
@@ -103,7 +136,7 @@ def hold():
         frac = (HOLD - k) % 1.; pop = 1 + .12 * max(0, (frac - .85) / .15) if n <= 10 else 1
         r = 270 * (1 + .03 * pulse(k))
         ring(im, r, col, n, prog=u, pcol=col, nsize=int((230 if n > 9 else 260) * pop), glow_a=70, dx=dx, dy=dy)
-        dizzy(im, 120); band(im); return im
+        dizzy(im, 120); band(im, S_HOLD + k); return im
     def ev(s0, d):
         e = [(s0 + i, 'tick', 'loud' if HOLD - i <= 5 else None) for i in range(1, int(HOLD))]
         e += [(s0 + HOLD - 6, 'rise', 6.0)]
@@ -131,6 +164,7 @@ def release():
             ImageDraw.Draw(lay).text((W / 2, 1080), "Didn't? Comment the number", font=F(48, FM), fill=OFF + (int(230 * ease((k - 1.3) / .25)),), anchor='ms')
             ImageDraw.Draw(lay).text((W / 2, 1144), 'you breathed on ↓', font=F(48, FM), fill=OFF + (int(230 * ease((k - 1.3) / .25)),), anchor='ms')
         im.alpha_composite(lay)
+        band(im, S_REL + k)
         if k < .12: im.alpha_composite(Image.new('RGBA', (W, H), (230, 255, 246, int(200 * (1 - k / .12)))))
         return im
     f.events = lambda s0, d: [(s0, 'exhale', 1.6), (s0, 'whoosh', .5), (s0, 'hit', None), (s0 + 1.0, 'ding', None)]
