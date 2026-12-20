@@ -45,7 +45,7 @@ def ground(d, x0=0, x1=W, a=1.):
 def keyword(im, txt, q):
     if q < .15: return
     a = eo((q - .15) / .25); spr = cached(('kw', txt), lambda: text_sprite(' '.join(txt).replace('   ', '    '), 36, MB, (215, 215, 215), pad=8))
-    put(im, spr, W / 2, GY + 120, 1., a)
+    put(im, spr, W / 2, GY + 120, min(1., 960 / spr.width), a)
 
 # ------------------------------------------------------------------ scenes (art drawn on RGBA layer; glow added at compose)
 def crack(d, cx, cy, a):
@@ -153,7 +153,158 @@ def sc9(im, d, q, T, i):                                   # throw it away, own 
     if q >= tl:
         a = eo((q - tl) / .3); lungs(d, (neck[0] + hip[0]) / 2, (neck[1] + hip[1]) / 2 - 5 * s, s * .62, a)
         d.ellipse((830 - 260, GY - 30, 830 + 260, GY + 30), fill=MINT + (int(40 * a),))
-SCENES = [sc0, sc1, sc2, sc3, sc4, sc5, sc6, sc7, sc8, sc9]
+SC_LUNGS = [sc0, sc1, sc2, sc3, sc4, sc5, sc6, sc7, sc8, sc9]
+
+# ================================================================== 'chain' scenes (all new visuals)
+def snow(d, q, n=70, seed=5):
+    rng = random.Random(seed)
+    for j in range(n):
+        x0 = rng.uniform(0, W); sp = rng.uniform(60, 140); ph = rng.uniform(0, H)
+        y = (ph + q * sp) % (GY + 40); x = x0 + math.sin(q * 1.3 + j) * 18; r = rng.uniform(2, 5)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, int(rng.uniform(70, 160))))
+def car(d, x0, a=1.):
+    c = WH + (int(150 * a),)
+    d.rounded_rectangle((x0, GY - 120, x0 + 330, GY - 34), 22, outline=c, width=4)
+    d.polygon([(x0 + 70, GY - 120), (x0 + 110, GY - 190), (x0 + 230, GY - 190), (x0 + 275, GY - 120)], outline=c)
+    d.line([(x0 + 70, GY - 120), (x0 + 110, GY - 190), (x0 + 230, GY - 190), (x0 + 275, GY - 120)], fill=c, width=4)
+    for wx in (x0 + 75, x0 + 255): d.ellipse((wx - 36, GY - 72, wx + 36, GY), outline=c, width=4, fill=(0, 0, 0, 255))
+def cc0(im, d, q, T, i):                                   # freezing car park
+    ground(d)
+    for k in range(6): d.line((80 + k * 170, GY + 6, 30 + k * 170, GY + 90), fill=(255, 255, 255, 80), width=4)
+    car(d, 700)
+    lx = 470; d.line((lx, GY, lx, GY - 760), fill=WH + (200,), width=8); d.line((lx, GY - 760, lx + 120, GY - 760), fill=WH + (200,), width=8)
+    d.rounded_rectangle((lx + 90, GY - 772, lx + 150, GY - 744), 8, fill=WH + (255,))
+    cone = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(cone).polygon([(lx + 100, GY - 744), (lx + 140, GY - 744), (lx + 330, GY), (lx - 90, GY)], fill=(255, 255, 255, 34))
+    im.alpha_composite(cone.filter(ImageFilter.GaussianBlur(10)))
+    jit = math.sin(q * 70) * 2.5; hand, neck, _ = figure(d, 560 + jit, GY, .9, 'hold', lean=.3); device(d, hand[0] + 6, hand[1] - 10, .9)
+    for j in range(6):
+        age = (q - .8 - j * 1.0)
+        if 0 <= age < 1.4:
+            for m in range(3):
+                bx = hand[0] + 20 + m * 16 + age * 40; by = hand[1] - 50 - age * 120 - m * 10; rr = 14 + age * 30 + m * 6
+                d.ellipse((bx - rr, by - rr, bx + rr, by + rr), fill=(255, 255, 255, int(40 * (1 - age / 1.4))))
+    snow(d, q)
+def cc1(im, d, q, T, i):                                   # ninety seconds: hourglass
+    ground(d); figure(d, 230, GY, .8)
+    cx, top, bot, hw = 600, GY - 760, GY - 40, 200; mid = (top + bot) / 2; c = WH + (220,)
+    d.line([(cx - hw, top), (cx + hw, top), (cx + 14, mid), (cx + hw, bot), (cx - hw, bot), (cx - 14, mid), (cx - hw, top)], fill=c, width=5)
+    d.line((cx - hw - 30, top, cx + hw + 30, top), fill=c, width=10); d.line((cx - hw - 30, bot, cx + hw + 30, bot), fill=c, width=10)
+    p = min(1., q / T); ht = (mid - top - 30) * (1 - p) ** .7
+    if ht > 4:
+        w = (hw - 20) * ht / (mid - top); d.polygon([(cx - w, mid - ht), (cx + w, mid - ht), (cx, mid - 4)], fill=WH + (200,))
+    hb = (bot - mid - 30) * p ** .8; wb = (hw - 20) * hb / (bot - mid)
+    if hb > 3: d.polygon([(cx - wb * 1.6, bot - 4), (cx + wb * 1.6, bot - 4), (cx, bot - 4 - hb)], fill=WH + (200,))
+    if p < .98: d.line((cx, mid, cx, bot - 4 - hb), fill=WH + (200,), width=3)
+def cc2(im, d, q, T, i):                                   # dignity on the scales
+    ground(d); px, py = 540, GY - 640; c = WH + (220,)
+    d.line((px, GY, px, py), fill=c, width=8); d.polygon([(px - 80, GY), (px + 80, GY), (px, GY - 60)], outline=c)
+    ang = math.radians(14 * eo((q - .3) / .6)); L = 330
+    lx, ly = px - L * math.cos(ang), py + L * math.sin(ang); rx, ry = px + L * math.cos(ang), py - L * math.sin(ang)
+    d.line((lx, ly, rx, ry), fill=c, width=7); d.ellipse((px - 14, py - 14, px + 14, py + 14), fill=c)
+    for (x, y) in ((lx, ly), (rx, ry)):
+        d.line((x, y, x - 90, y + 200), fill=WH + (150,), width=3); d.line((x, y, x + 90, y + 200), fill=WH + (150,), width=3)
+        d.chord((x - 110, y + 150, x + 110, y + 250), 0, 180, outline=c, width=5)
+    device(d, lx, ly + 170, .9)
+    figure(d, rx, ry + 200, .42)
+def ecg(d, q, chaos, y0=560):
+    pts = []; 
+    for x in range(40, W - 40, 6):
+        u = (x / 260 + q * 1.6); ph = u % 1.
+        v = 0.
+        if .45 < ph < .5: v = -120
+        elif .5 < ph < .55: v = 70
+        v *= 1 + chaos * 1.2 * math.sin(u * 7.3)
+        v += chaos * 60 * math.sin(x * .09 + q * 23) * math.sin(u * 3.1)
+        pts.append((x, y0 + v))
+    d.line(pts, fill=(255, 255, 255, 220), width=4, joint='curve')
+def cc3(im, d, q, T, i):                                   # pocket before pulse
+    ground(d); chaos = eo((q - T * .35) / (T * .4))
+    ecg(d, q, chaos); put(im, cached('pulse', lambda: text_sprite('PULSE', 30, MB, (180, 180, 180))), 110, 420, 1., .8)
+    hand, neck, hip = figure(d, 540, GY, 1.1, 'down')
+    pat = math.sin(q * 26) * 14; d.ellipse((hip[0] + 40, hip[1] + 20 + pat, hip[0] + 64, hip[1] + 44 + pat), fill=WH + (255,))
+    d.line((neck[0], neck[1] + 15, hip[0] + 52, hip[1] + 32 + pat), fill=WH + (255,), width=10)
+    tp = wt(i, 9) - S0[i]
+    if q >= tp and int(q * 8) % 2 == 0:
+        for k, dx in enumerate((-70, 0, 70)): put(im, cached('ex', lambda: text_sprite('!', 90, FB, RED)), neck[0] + dx, neck[1] - 150 - abs(dx) * .3, 1., 1.)
+def cc4(im, d, q, T, i):                                   # tight chest, trash sleep
+    ground(d); c = WH + (230,)
+    d.rounded_rectangle((260, GY - 150, 820, GY - 110), 10, outline=c, width=4); d.line((270, GY - 110, 270, GY), fill=c, width=5); d.line((810, GY - 110, 810, GY), fill=c, width=5)
+    d.line((260, GY - 230, 260, GY), fill=c, width=6)
+    hy = GY - 190; d.ellipse((310 - 30, hy - 30, 310 + 30, hy + 30), fill=c)
+    d.line((345, hy, 560, hy), fill=c, width=9); d.line((560, hy, 760, hy - 4), fill=c, width=9); d.line((560, hy, 760, hy + 10), fill=c, width=9)
+    d.line((420, hy, 520, hy + 18), fill=c, width=9)
+    tc = wt(i, 2) - S0[i]
+    if q >= tc:
+        for k in range(3):
+            r = 120 - 60 * eo((q - tc) / .8) + k * 26
+            d.ellipse((450 - r * 1.3, hy - r * .6, 450 + r * 1.3, hy + r * .6), outline=RED + (int(170 - k * 45),), width=4)
+    mx, my = 830, 470; d.ellipse((mx - 90, my - 90, mx + 90, my + 90), fill=WH + (235,)); d.ellipse((mx - 50, my - 120, mx + 130, my + 60), fill=(0, 0, 0, 255))
+    ts = wt(i, 8) - S0[i]
+    for k in range(3):
+        age = (q - k * .45) % 2.2; zx = 360 + age * 90 + k * 30; zy = hy - 90 - age * 140
+        if q > ts:
+            fall = q - ts; zy += 900 * fall * fall; rot = fall
+        a = .9 * (1 - age / 2.2) if q <= ts else max(0, 1 - (q - ts) / .8)
+        put(im, cached(('z', k), lambda k=k: text_sprite('Z', 60 + k * 18, FB, WH)), zx, zy, 1., a)
+def links(d, p0, p1, n, a=1.):
+    for k in range(n):
+        u0 = k / n; u1 = (k + 1) / n; x0 = p0[0] + (p1[0] - p0[0]) * u0; y0 = p0[1] + (p1[1] - p0[1]) * u0
+        x1 = p0[0] + (p1[0] - p0[0]) * u1; y1 = p0[1] + (p1[1] - p0[1]) * u1; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        L = math.hypot(x1 - x0, y1 - y0) * .62; w = 11 if k % 2 == 0 else 4
+        ang = math.atan2(y1 - y0, x1 - x0); ca, sa = math.cos(ang), math.sin(ang)
+        pts = [(cx + L * math.cos(t) * ca - w * math.sin(t) * sa, cy + L * math.cos(t) * sa + w * math.sin(t) * ca) for t in np.linspace(0, 2 * math.pi, 18)]
+        d.line(pts, fill=WH + (int(230 * a),), width=4)
+def cc5(im, d, q, T, i):                                   # short chain with a mouthpiece
+    ground(d); c = WH + (230,)
+    d.rectangle((228, GY - 200, 252, GY), outline=c, width=4); d.ellipse((222, GY - 214, 258, GY - 186), outline=c, width=4)
+    te = wt(i, 8) - S0[i]; yank = 26 * math.exp(-(q - te) / .12) if q >= te else 0.
+    fx = 560 - yank + math.sin(q * 9) * 4
+    hand, neck, hip = figure(d, fx, GY, 1., 'down', lean=.55, walk=q * 14 * .25)
+    head = (fx + .55 * 62, GY - 272)
+    device(d, head[0] + 4, head[1] + 44, .7)
+    links(d, (240, GY - 200), (head[0] - 8, head[1] + 30), 9)
+def cc6(im, d, q, T, i):                                   # cut nicotine off at the knees: pillar topples
+    ground(d); figure(d, 240, GY, .8)
+    x0, x1, top = 540, 760, GY - 900; tc = wt(i, 6) - S0[i]
+    if q < tc + .08:
+        d.rectangle((x0, top, x1, GY), outline=WH + (220,), width=5, fill=(255, 255, 255, 18))
+        put(im, cached('nicv', lambda: text_sprite('NICOTINE', 56, FB, WH).rotate(90, expand=True)), (x0 + x1) / 2, (top + GY) / 2, 1., 1.)
+    if q >= tc - .06:
+        k = q - tc + .06; a = eo(k / .05) * (1 - eo((k - .3) / .2)); d.line((x0 - 120, GY - 150, x1 + 120, GY - 110), fill=RED + (int(255 * a),), width=8)
+    if q >= tc + .08:
+        k = q - tc - .08; ang = min(math.pi / 2, 3.2 * k * k); pv = (x1, GY - 130)
+        d.rectangle((x0, GY - 130, x1, GY), outline=WH + (220,), width=5, fill=(255, 255, 255, 18))
+        corners = [(x0, top), (x1, top), (x1, GY - 130), (x0, GY - 130)]
+        rot = [(pv[0] + (x - pv[0]) * math.cos(ang) - (y - pv[1]) * math.sin(ang), pv[1] + (x - pv[0]) * math.sin(ang) + (y - pv[1]) * math.cos(ang)) for x, y in corners]
+        a = 1 - eo((k - .9) / .4); d.line(rot + [rot[0]], fill=WH + (int(220 * a),), width=5)
+def cc7(im, d, q, T, i):                                   # through the shakes and the noise, calm bubble
+    ground(d); p = min(1., q / T); fx = 220 + 560 * p
+    bx, by, br = fx + 10, GY - 170, 240 + 10 * math.sin(q * 5)
+    bub = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(bub).ellipse((bx - br, by - br, bx + br, by + br), fill=MINT + (14,), outline=MINT + (170,), width=4); im.alpha_composite(bub)
+    hand, neck, hip = figure(d, fx, GY, .95, 'hold', walk=q * 9); device(d, hand[0] + 6, hand[1] - 10, 1., MINT)
+    rng = random.Random(int(q * 14))
+    for j in range(46):
+        x = rng.uniform(0, W); y = rng.uniform(GY - 900, GY - 20); pts = [(x, y)]
+        for _ in range(5): x += rng.uniform(-50, 50); y += rng.uniform(-40, 40); pts.append((x, y))
+        if any(math.hypot(px - bx, py - by) < br + 10 for px, py in pts): continue
+        d.line(pts, fill=(255, 255, 255, 110), width=3)
+def cc8(im, d, q, T, i):                                   # put it down, walk out free
+    ground(d); dx0, dx1, dt = 800, 930, GY - 430
+    beam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(beam)
+    lv = .6 + .4 * eo((q - (wt(i, 9) - S0[i])) / .5)
+    bd.polygon([(dx0, GY), (dx1, GY), (dx0 - 520, GY + 260), (dx0 - 900, GY + 260)], fill=(255, 255, 255, int(40 * lv)))
+    bd.rectangle((dx0, dt, dx1, GY), fill=(255, 255, 255, int(235 * lv))); im.alpha_composite(beam.filter(ImageFilter.GaussianBlur(6)))
+    d.rectangle((dx0 - 8, dt - 8, dx1 + 8, GY), outline=WH + (230,), width=5)
+    tp = wt(i, 1) - S0[i]; tw = wt(i, 6) - S0[i]
+    fx = 300 if q < tw else 300 + (q - tw) * 330
+    a = 255 if fx < dx0 + 10 else int(255 * max(0, 1 - (fx - dx0 - 10) / 60))
+    arm = 'hold' if q < tp + .2 else 'down'
+    if a > 0:
+        hand, neck, hip = figure(d, min(fx, dx0 + 70), GY, .95, arm, walk=None if q < tw else q * 9, a=a)
+        if q < tp: device(d, hand[0] + 6, hand[1] - 10, 1., MINT)
+    if q >= tp:
+        k = q - tp; y = min(GY - 30, (GY - 190) + 600 * k * k); device(d, 340, y, 1., MINT, 200)
+SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8]}[NAME]
 
 # ------------------------------------------------------------------ compose
 def glowify(lay):

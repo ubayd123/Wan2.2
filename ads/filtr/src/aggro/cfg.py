@@ -133,4 +133,15 @@ VIDEOS = {
     L(None, None, 'Survive the urge.', pause=.55, kw='SURVIVE THE URGE'),
     L(None, None, 'Then throw this away too and own your own f*cking lungs.', 'Then throw this away too and own your own fucking lungs.', pause=0., emph=[9], kw='YOUR LUNGS'),
  ]),
+ 'chain': dict(title='short chain', tint=(0, 0, 0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
+    L(None, None, "You're so fucking desperate for a hit you'll inhale battery smoke in a freezing car park just to feel normal for ninety seconds.", pause=.55, emph=[2], kw='FREEZING CAR PARK'),
+    L(None, None, 'Ninety seconds.', pause=.55, kw='NINETY SECONDS'),
+    L(None, None, "That's the entire value of your dignity right now.", pause=.55, kw='YOUR DIGNITY'),
+    L(None, None, "You're checking your pocket before you check your pulse, panicking over a piece of plastic like it's oxygen.", pause=.55, kw="LIKE IT'S OXYGEN"),
+    L(None, None, "Meanwhile your chest is tight, your sleep is trash, and you're still pretending you're in control.", pause=.55, kw='IN CONTROL?'),
+    L(None, None, "You're not in control, you're on a short fucking chain with a mouthpiece.", pause=.6, emph=[8], kw='SHORT CHAIN', fx='clear'),
+    L(None, None, 'Cut the nicotine off at the knees.', pause=.5, kw='AT THE KNEES'),
+    L(None, None, 'Use the bridge to get through the shakes and the noise.', pause=.55, kw='THE SHAKES AND THE NOISE'),
+    L(None, None, 'Then put this down too and walk out completely free.', pause=0., kw='COMPLETELY FREE'),
+ ]),
 }
