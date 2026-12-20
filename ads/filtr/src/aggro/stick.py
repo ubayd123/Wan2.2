@@ -590,7 +590,143 @@ def rp10(im, d, q, T, i):                                  # run the place: org 
         d.rounded_rectangle((x - 85, y - 200, x + 85, y - 30), 12, outline=WH + (int(200 * a),), width=4)
         figure(d, x, y - 40, .4, 'down', a=int(255 * a))
     ground(d)
-SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8], 'scam': [ka0, ka1, ka2, ka3, ka4, ka5, ka6, ka7, ka8, ka9], 'runplace': [rp0, rp1, rp2, rp3, rp4, rp5, rp6, rp7, rp8, rp9, rp10]}[NAME]
+
+# ================================================================== 'audition' scenes (all new visuals)
+def au0(im, d, q, T, i):                                   # mate's charger dead, shop's closed
+    ground(d); c = WH + (220,)
+    bx, by = 200, GY - 420; d.rounded_rectangle((bx - 60, by - 45, bx + 60, by + 45), 12, outline=c, width=5)
+    for dx in (-22, 22): d.line((bx + dx, by - 45, bx + dx, by - 85), fill=c, width=7)
+    d.line([(bx, by + 45), (bx + 30, by + 160), (bx - 40, by + 260), (bx + 10, GY - 10)], fill=c, width=4, joint='curve')
+    td = wt(i, 4) - S0[i]
+    if q >= td:
+        a = eo((q - td) / .1); d.line((bx - 50, by - 35, bx + 50, by + 35), fill=RED + (int(255 * a),), width=7); d.line((bx - 50, by + 35, bx + 50, by - 35), fill=RED + (int(255 * a),), width=7)
+    sx0, sx1, st = 600, 980, GY - 520
+    d.rectangle((sx0, st, sx1, GY), outline=c, width=5); d.rectangle((sx0 - 20, st - 70, sx1 + 20, st), outline=c, width=5)
+    put(im, cached('shop', lambda: text_sprite('SHOP', 46, FB, WH)), (sx0 + sx1) / 2, st - 35, 1., 1.)
+    tc = wt(i, 6) - S0[i]; f = eo((q - tc + .2) / .45)
+    sh = st + (GY - st) * f
+    for y in range(int(st), int(sh), 26): d.line((sx0 + 6, y, sx1 - 6, y), fill=(255, 255, 255, 120), width=3)
+    if f > .95: put(im, cached('closed', lambda: text_sprite('CLOSED', 60, FB, RED)), (sx0 + sx1) / 2, (st + GY) / 2, 1., 1.)
+    figure(d, 430, GY, .9, 'down')
+def au1(im, d, q, T, i):                                   # wild animal in a cage over a mint fog
+    ground(d); c = WH + (230,); x0, x1, top = 260, 760, GY - 720
+    te = wt(i, 6) - S0[i]; amp = 4 + (22 * math.exp(-(q - te) / .3) if q >= te else 0)
+    jx = math.sin(q * 38) * amp; hand, neck, hip = figure(d, 510 + jx, GY, 1.05, 'up', lean=.2 * math.sin(q * 9))
+    for x in range(x0, x1 + 1, 62): d.line((x + (jx * .3 if abs(x - 510) < 120 else 0), top, x + (jx * .3 if abs(x - 510) < 120 else 0), GY), fill=c, width=7)
+    d.line((x0 - 20, top, x1 + 20, top), fill=c, width=10); d.line((x0 - 20, GY, x1 + 20, GY), fill=c, width=10)
+    fx, fy = 900, GY - 330 + math.sin(q * 2) * 20
+    for (dx, dy, r) in ((-40, 0, 50), (10, -30, 60), (55, 10, 45), (0, 30, 50)):
+        d.ellipse((fx + dx - r, fy + dy - r, fx + dx + r, fy + dy + r), fill=MINT + (50,))
+def au2(im, d, q, T, i):                                   # hands shaking
+    c = WH + (240,); amp = 10 + 6 * math.sin(q * 3); jx = math.sin(q * 47) * amp; jy = math.cos(q * 53) * amp * .6
+    px, py = 540 + jx, 980 + jy
+    d.rounded_rectangle((px - 150, py - 110, px + 150, py + 190), 60, outline=c, width=9)
+    for k, (dx, L, ang) in enumerate(((-120, 210, -100), (-45, 270, -92), (35, 285, -86), (110, 250, -80))):
+        bx = px + dx; by = py - 100; a = math.radians(ang); ex = bx + L * math.cos(a); ey = by + L * math.sin(a)
+        d.line((bx, by, ex, ey), fill=c, width=44); d.line((bx, by, ex, ey), fill=(0, 0, 0, 255), width=28)
+        d.ellipse((ex - 22, ey - 22, ex + 22, ey + 22), outline=c, width=8)
+    tx, ty = px - 150, py + 60; d.line((tx, ty, tx - 160, ty - 160), fill=c, width=44); d.line((tx, ty, tx - 160, ty - 160), fill=(0, 0, 0, 255), width=28)
+    for sg in (-1, 1):
+        for k in range(3):
+            r = 230 + k * 40; d.arc((540 - r, 960 - r, 540 + r, 960 + r), (0 if sg > 0 else 180) - 25 + k * 4, (0 if sg > 0 else 180) + 25 - k * 4, fill=(255, 255, 255, int(120 - k * 30)), width=4)
+def au3(im, d, q, T, i):                                   # not personality, not focus, not strength
+    words = [('PERSONALITY', 2, 560), ('FOCUS', 5, 800), ('STRENGTH', 10, 1040)]
+    for k, (w, wi, y) in enumerate(words):
+        ta = wt(i, wi) - S0[i] - .35
+        if q < ta: continue
+        spr = cached(('w3', w), lambda w=w: text_sprite(w, 96, FB, WH)); put(im, spr, 540, y, 1., eo((q - ta) / .15))
+        tx = wt(i, wi) - S0[i] + .15
+        if q >= tx:
+            a = eo((q - tx) / .08); hw = spr.width / 2 + 20
+            d.line((540 - hw, y - 50, 540 + hw, y + 50), fill=RED + (int(255 * a),), width=12); d.line((540 - hw, y + 50, 540 + hw, y - 50), fill=RED + (int(255 * a),), width=12)
+def au4(im, d, q, T, i):                                   # full-blown tantrum wired to a chemist's bill
+    ground(d); c = WH + (255,); hy = GY - 40; w = 9
+    d.ellipse((220 - 31, hy - 31, 220 + 31, hy + 31), fill=c); d.line((255, hy, 440, hy), fill=c, width=w)
+    for k in range(2):
+        ang = math.radians(-20 - 50 * abs(math.sin(q * 11 + k * 1.7))); d.line((440, hy, 440 + 140 * math.cos(ang), hy + 140 * math.sin(ang)), fill=c, width=w)
+        aa = math.radians(-60 - 70 * abs(math.sin(q * 13 + k * 2.1))); d.line((300, hy, 300 + 110 * math.cos(aa) * (1 if k else -1), hy + 110 * math.sin(aa)), fill=c, width=w)
+    tx0 = 720; d.rectangle((tx0, GY - 300, tx0 + 260, GY), outline=WH + (220,), width=5); d.rectangle((tx0 + 30, GY - 270, tx0 + 230, GY - 190), outline=WH + (220,), width=4)
+    for r in range(3):
+        for cc in range(3): d.rectangle((tx0 + 40 + cc * 65, GY - 165 + r * 50, tx0 + 90 + cc * 65, GY - 130 + r * 50), outline=(255, 255, 255, 140), width=3)
+    amt = int(4 + q * 37); put(im, text_sprite(f'£{amt}', 46, MB, RED), tx0 + 130, GY - 230, 1., 1.)
+    pts = [(300, hy - 60)] + [(300 + (tx0 - 300) * u, hy - 160 + 60 * math.sin(u * 9 + q * 4)) for u in np.linspace(.1, .9, 10)] + [(tx0, GY - 230)]
+    d.line(pts, fill=(255, 255, 255, 170), width=3, joint='curve')
+def au5(im, d, q, T, i):                                   # pocket-sized tube pulling the strings
+    c = WH + (230,); ground(d)
+    rock = math.sin(q * 3.2) * .35; cx, cy = 540, 360
+    d.rounded_rectangle((cx - 34, cy - 150, cx + 34, cy + 90), 22, outline=c, width=6, fill=(255, 255, 255, 40))
+    bar = [(cx - 230 * math.cos(rock), cy + 120 - 230 * math.sin(rock)), (cx + 230 * math.cos(rock), cy + 120 + 230 * math.sin(rock))]
+    d.line(bar, fill=c, width=9); d.line((cx, cy + 90, cx, cy + 120), fill=c, width=6)
+    jerk = math.sin(q * 6.4); fx = 540 + jerk * 40
+    hand, neck, hip = figure(d, fx, GY, 1.1, 'up' if jerk > 0 else 'down', lean=jerk * .4)
+    head = (neck[0] + jerk * .4 * 62 * 1.1 / 45 * 45 * .0, neck[1] - 40 * 1.1)
+    for (sx, sy), (ex, ey) in ((bar[0], (hand[0] - 2 * (hand[0] - neck[0]), hand[1])), (bar[1], hand), (((bar[0][0] + bar[1][0]) / 2, (bar[0][1] + bar[1][1]) / 2), (neck[0], neck[1] - 70))):
+        d.line((sx, sy, ex, ey), fill=(255, 255, 255, 140), width=2)
+def frost(d, x, y, r, a):
+    for k in range(6):
+        ang = k * math.pi / 3; ex, ey = x + r * math.cos(ang), y + r * math.sin(ang); d.line((x, y, ex, ey), fill=MINT + (int(255 * a),), width=3)
+        for u in (.5, .75):
+            mx, my = x + r * u * math.cos(ang), y + r * u * math.sin(ang)
+            for sg in (-1, 1): b = ang + sg * .6; d.line((mx, my, mx + r * .25 * math.cos(b), my + r * .25 * math.sin(b)), fill=MINT + (int(255 * a),), width=3)
+def au6(im, d, q, T, i):                                   # a cold pull of scent
+    ground(d); hand, neck, hip = figure(d, 420, GY, 1.15, 'hold'); px, py = hand[0] + 6, hand[1] - 12; device(d, px, py, 1.2, MINT)
+    rng = random.Random(4)
+    for k in range(9):
+        ang = rng.uniform(0, 2 * math.pi); dist = 60 + 260 * eo((q - k * .08) / .9); r = rng.uniform(18, 34)
+        a = max(0., 1 - max(0, q - .8) / 1.2) * eo((q - k * .08) / .2)
+        if a > 0: frost(d, px + math.cos(ang) * dist, py + math.sin(ang) * dist * .8, r, a)
+    head = (neck[0], neck[1] - 45)
+    for j in range(3):
+        ph = (q * .9 + j / 3) % 1.; pts = []
+        for u in np.linspace(0, ph, 14):
+            pts.append((px + (head[0] - px) * u + 40 * math.sin(u * 8 + j), py + (head[1] - py) * u))
+        if len(pts) > 1: d.line(pts, fill=MINT + (int(200 * (1 - ph)),), width=4)
+def graph_y(x): return GY - 60 - 640 * math.exp(-((x - 560) / 110) ** 2)
+def au7(im, d, q, T, i):                                   # ride out the spike until your head clears
+    ground(d); pts = [(x, graph_y(x)) for x in range(60, 1030, 10)]; d.line(pts, fill=(255, 255, 255, 200), width=5)
+    p = min(1., q / (T * .95)); fx = 160 + 760 * p; fy = graph_y(fx)
+    hand, neck, hip = figure(d, fx, fy, .75, 'up', lean=(.4 if fx < 560 else -.2))
+    fog = 1 - eo((p - .55) / .35)
+    if fog > 0:
+        rng = random.Random(2)
+        for k in range(8):
+            ang = rng.uniform(0, 2 * math.pi); r = rng.uniform(30, 55); dist = 60 + 160 * (1 - fog)
+            x = neck[0] + math.cos(ang) * dist; y = neck[1] - 40 + math.sin(ang) * dist * .7
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(160, 160, 170, int(120 * fog)))
+def au8(im, d, q, T, i):                                   # toss the tube in the bin
+    ground(d); bx = 780; c = WH + (230,)
+    d.polygon([(bx - 110, GY - 300), (bx + 110, GY - 300), (bx + 85, GY), (bx - 85, GY)], outline=c); d.line([(bx - 110, GY - 300), (bx + 110, GY - 300), (bx + 85, GY), (bx - 85, GY), (bx - 110, GY - 300)], fill=c, width=6)
+    for dx in (-45, 0, 45): d.line((bx + dx, GY - 260, bx + dx * .8, GY - 30), fill=(255, 255, 255, 120), width=4)
+    tt0 = wt(i, 1) - S0[i]; fl = .7
+    land = tt0 + fl; open_ = eo((q - tt0) / .2) * (1 - eo((q - land - .05) / .12))
+    la = math.radians(-75 * open_); lx0, ly0 = bx - 120, GY - 305
+    d.line((lx0, ly0, lx0 + 240 * math.cos(la), ly0 + 240 * math.sin(la)), fill=c, width=10)
+    th = eo((q - tt0 + .25) / .3) if q < tt0 + .5 else 1.
+    hand, _, _ = figure(d, 300, GY, 1., 'throw' if q > tt0 - .3 else 'hold', th=th)
+    if q < tt0: device(d, hand[0] + 6, hand[1] - 10, 1.)
+    elif q < land:
+        u = (q - tt0) / fl; sx, sy = hand[0], hand[1]; ex, ey = bx, GY - 260
+        x = sx + (ex - sx) * u; y = sy + (ey - sy) * u - 420 * math.sin(math.pi * u); device(d, x, y, 1.)
+def au9(im, d, q, T, i):                                   # stand on your own two feet
+    ground(d); p = eo(q / (T * .7)); s = .62 + .5 * p; fx = 540
+    for dx in (-26, 26):
+        a = eo((q - .2) / .4); d.ellipse((fx + dx * s - 30, GY - 10, fx + dx * s + 30, GY + 14), fill=MINT + (int(200 * a),))
+    gl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((fx - 220, GY - 50, fx + 220, GY + 50), fill=MINT + (int(50 * p),)); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(20)))
+    figure(d, fx, GY, s, 'down', lean=.7 * (1 - p))
+def au10(im, d, q, T, i):                                  # end the audition: curtains close
+    c = WH + (220,); ground(d); d.rectangle((70, 320, 1010, GY), outline=c, width=6)
+    put(im, cached('aud', lambda: text_sprite('AUDITION', 50, FB, WH)), 540, 370, 1., .9)
+    fx = 540 + 600 * eo((q - .05) / .9); figure(d, fx, GY, .9, 'down', walk=q * 10)
+    cl = eo((q - .15) / (T * .75)); w = 470 * cl
+    for sg in (-1, 1):
+        x0 = 76 if sg < 0 else 1004 - w; x1 = 76 + w if sg < 0 else 1004
+        if w < 4: continue
+        cur = Image.new('RGBA', (W, H), (0, 0, 0, 0)); cd = ImageDraw.Draw(cur); cd.rectangle((x0, 410, x1, GY), fill=(25, 25, 28, 255)); im.alpha_composite(cur)
+        for k in range(int(w // 46) + 1):
+            x = (x0 + 23 + k * 46) if sg < 0 else (x1 - 23 - k * 46); d.line((x, 410, x, GY), fill=(255, 255, 255, 70), width=4)
+        d.line((x1 if sg < 0 else x0, 410, x1 if sg < 0 else x0, GY), fill=c, width=5)
+    d.rectangle((70, 400, 1010, 420), fill=WH + (200,))
+SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8], 'scam': [ka0, ka1, ka2, ka3, ka4, ka5, ka6, ka7, ka8, ka9], 'runplace': [rp0, rp1, rp2, rp3, rp4, rp5, rp6, rp7, rp8, rp9, rp10], 'audition': [au0, au1, au2, au3, au4, au5, au6, au7, au8, au9, au10]}[NAME]
 
 # ------------------------------------------------------------------ compose
 def glowify(lay):

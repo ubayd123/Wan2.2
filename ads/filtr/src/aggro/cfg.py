@@ -169,4 +169,17 @@ VIDEOS = {
     L(None, None, 'then leave it behind and keep walking.', pause=.55, kw='KEEP WALKING'),
     L(None, None, 'Start showing up like you actually run the place.', pause=0., kw='RUN THE PLACE'),
  ]),
+ 'audition': dict(title='end the audition', tint=(0, 0, 0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
+    L(None, None, "Your mate's charger is dead, your shop's closed,", pause=.15, kw='SHOP\'S CLOSED'),
+    L(None, None, "and suddenly you're acting like a fucking wild animal over a mint-flavoured fog.", pause=.55, emph=[6], kw='WILD ANIMAL'),
+    L(None, None, "Look at your hands shaking because you couldn't get ten seconds of vapour on demand.", pause=.55, kw='HANDS SHAKING'),
+    L(None, None, "That's not personality, that's not focus, and it's definitely not strength,", pause=.15, kw='NOT STRENGTH'),
+    L(None, None, "it's a full-blown tantrum wired to a chemist's bill.", pause=.55, kw='FULL-BLOWN TANTRUM'),
+    L(None, None, "You're letting a pocket-sized tube dictate your mood swings, your temper, and your self-respect.", pause=.6, kw='MOOD SWINGS', fx='clear'),
+    L(None, None, 'Starve the craving with a cold pull of scent,', pause=.12, kw='A COLD PULL'),
+    L(None, None, 'ride out the spike until your head clears,', pause=.12, kw='RIDE OUT THE SPIKE'),
+    L(None, None, 'then toss the tube in the bin', pause=.12, kw='IN THE BIN'),
+    L(None, None, 'and stand on your own two feet.', pause=.55, kw='YOUR OWN TWO FEET'),
+    L(None, None, 'End the audition.', pause=0., kw='END THE AUDITION'),
+ ]),
 }
