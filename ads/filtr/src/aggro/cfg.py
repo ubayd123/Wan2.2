@@ -108,4 +108,17 @@ VIDEOS = {
     L(None, None, 'Kill the cravings, quit the nicotine, and then drop this sh*t too.', 'Kill the cravings, quit the nicotine, and then drop this shit too.', pause=.5, acc=[0, 3, 8, 10], emph=[10]),
     L(None, None, 'Stop being a hostage.', pause=0., acc=[0, 3], big=True),
  ]),
+ 'coward': dict(title='coward', tint=(14, 4, 4), speed=1.2, voice='D', pause_mul=.7, endcard='exit', plain=True, lines=[
+    L(None, None, 'Quit vaping, you f*cking coward.', 'Quit vaping, you fucking coward.', pause=.55, acc=[0, 1, 3, 4], emph=[3]),
+    L(None, None, 'You think it looks cool?', pause=.35, acc=[3, 4]),
+    L(None, None, 'You think it helps your anxiety?', pause=.45, acc=[5]),
+    L(None, None, 'Wrong.', pause=.55, acc=[0], big=True),
+    L(None, None, "It's literally spiking your heart rate and making you feel like sh*t.", "It's literally spiking your heart rate and making you feel like shit.", pause=.5, acc=[2, 4, 5, 11], emph=[11]),
+    L(None, None, 'Stop feeding the addiction.', pause=.55, acc=[0, 3], fx='clear'),
+    L(None, None, 'Break it.', pause=.5, acc=[0, 1], big=True),
+    L(None, None, 'Use this to get through the withdrawal, then walk away from everything.', pause=.5, acc=[6, 8, 11]),
+    L(None, None, 'Zero bullsh*t.', 'Zero bullshit.', pause=.5, acc=[0, 1], emph=[1], big=True),
+    L(None, None, "Quit what you're on, stop this after, and finally be free.", pause=.5, acc=[0, 4, 10]),
+    L(None, None, 'Fix your f*cking life.', 'Fix your fucking life.', pause=0., acc=[0, 2, 3], emph=[2], big=True),
+ ]),
 }
