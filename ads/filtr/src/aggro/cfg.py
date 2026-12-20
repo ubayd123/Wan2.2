@@ -304,7 +304,7 @@ VIDEOS = {
     L(None, None, 'then throw the inhaler out', pause=0.1, kw='THROW IT OUT'),
     L(None, None, 'and finally keep your word for once.', pause=0.0, kw='KEEP YOUR WORD'),
  ]),
- 'pathetic': dict(title='pathetic', sol=7, tint=(0,0,0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
+ 'pathetic': dict(title='pathetic', sol=7, tint=(14,4,4), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
     L(None, None, 'STOP.', pause=0.5, kw='', sp='Stop!', cut=0.5),
     L(None, None, 'You look fucking pathetic right now.', pause=0.55, emph=[2], kw='PATHETIC'),
     L(None, None, "Seriously—pause and look at what you’re doing.", pause=0.5, kw='PAUSE', sp="Seriously. Pause, and look at what you're doing."),
