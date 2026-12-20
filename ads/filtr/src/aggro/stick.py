@@ -726,7 +726,319 @@ def au10(im, d, q, T, i):                                  # end the audition: c
             x = (x0 + 23 + k * 46) if sg < 0 else (x1 - 23 - k * 46); d.line((x, 410, x, GY), fill=(255, 255, 255, 70), width=4)
         d.line((x1 if sg < 0 else x0, 410, x1 if sg < 0 else x0, GY), fill=c, width=5)
     d.rectangle((70, 400, 1010, 420), fill=WH + (200,))
-SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8], 'scam': [ka0, ka1, ka2, ka3, ka4, ka5, ka6, ka7, ka8, ka9], 'runplace': [rp0, rp1, rp2, rp3, rp4, rp5, rp6, rp7, rp8, rp9, rp10], 'audition': [au0, au1, au2, au3, au4, au5, au6, au7, au8, au9, au10]}[NAME]
+
+# ================================================================== 'leash' scenes + FX2 motion engine (all new visuals)
+from cf import alpha as _alpha, scaled as _scaled
+PINK = (255, 92, 150); GRAV = (150, 138, 124)
+def wl(i, j): return wt(i, j) - S0[i]
+def sput(dst, spr, cx, cy, s=1., a=1.):                    # put() that survives sprites hanging off the frame
+    if a <= .01: return
+    sp = _alpha(_scaled(spr, s), a); x0, y0 = int(cx - sp.width / 2), int(cy - sp.height / 2)
+    cx0, cy0 = max(0, -x0), max(0, -y0); cx1, cy1 = min(sp.width, W - x0), min(sp.height, H - y0)
+    if cx1 <= cx0 or cy1 <= cy0: return
+    dst.alpha_composite(sp.crop((cx0, cy0, cx1, cy1)), (x0 + cx0, y0 + cy0))
+def fig2(d, x, gy, s=1., la=-110, ra=-70, crouch=0., lean=0., col=WH, a=255, hdy=0.):
+    c = col + (int(a),); w = max(2, int(9 * s)); hip = (x, gy - (130 - 55 * crouch) * s)
+    for sg in (-1, 1):
+        knee = (x + sg * (13 + 34 * crouch) * s, gy - (65 - 8 * crouch) * s); d.line([hip, knee, (x + sg * 26 * s, gy)], fill=c, width=w, joint='curve')
+    neck = (x + lean * 46 * s, hip[1] - 102 * s); d.line([hip, neck], fill=c, width=w); sh = (neck[0], neck[1] + 14 * s); hands = []
+    for ang in (la, ra):
+        r = math.radians(ang); h = (sh[0] + 80 * s * math.cos(r), sh[1] - 80 * s * math.sin(r)); d.line([sh, h], fill=c, width=w); hands.append(h)
+    hd = (neck[0] + lean * 16 * s, neck[1] - 40 * s + hdy * s); r = 31 * s; d.ellipse((hd[0] - r, hd[1] - r, hd[0] + r, hd[1] + r), fill=c)
+    return dict(hands=hands, neck=neck, head=hd, hip=hip, sh=sh)
+def burst(d, cx, cy, q, n, seed, sp=600, life=.7, col=WH, g=0., size=7, a0=255):
+    if q < 0 or q > life: return
+    rng = random.Random(seed); u = q / life
+    for k in range(n):
+        ang = rng.uniform(0, 2 * math.pi); v = sp * rng.uniform(.35, 1.); x = cx + math.cos(ang) * v * q; y = cy + math.sin(ang) * v * q + g * q * q
+        r = size * rng.uniform(.5, 1.) * (1 - .6 * u); d.ellipse((x - r, y - r, x + r, y + r), fill=col + (int(a0 * (1 - u)),))
+def ring(d, cx, cy, r, col=WH, a=1., w=5):
+    if a > 0 and r > 0: d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=col + (int(255 * max(0, min(1, a))),), width=w)
+def rdev(d, x, y, ang, s=1., col=WH, a=255):
+    ca, sa = math.cos(ang), math.sin(ang); pts = [(x + px * ca - py * sa, y + px * sa + py * ca) for px, py in ((-10 * s, -40 * s), (10 * s, -40 * s), (10 * s, 32 * s), (-10 * s, 32 * s))]
+    d.polygon(pts, fill=col + (int(a * .35),), outline=col + (a,), width=max(2, int(4 * s)))
+def blobs(d, cx, cy, s, col, a, seed=1, n=7):
+    rng = random.Random(seed)
+    for k in range(n):
+        dx, dy, r = rng.uniform(-1, 1) * 150 * s, rng.uniform(-.5, .5) * 70 * s, rng.uniform(55, 95) * s
+        d.ellipse((cx + dx - r, cy + dy - r, cx + dx + r, cy + dy + r), fill=col + (int(a),))
+def lz0(im, d, q, T, i):                                   # ten pounds burning into a strawberry cloud
+    ground(d); f = fig2(d, 250, GY, 1.05, ra=58); hx, hy = f['hands'][1]; device(d, hx + 6, hy - 10, 1., PINK)
+    for k in range(12):
+        age = q - k * .17
+        if age <= 0: continue
+        x = f['head'][0] + 50 + age * 170 + k * 6; y = f['head'][1] - age * 210; r = 18 + age * 55
+        d.ellipse((x - r, y - r, x + r, y + r), fill=PINK + (int(max(0, 150 * (1 - age / 2.4))),))
+    x0, y0, x1, y1 = 600, 560, 970, 780; p = eo((q - .3) / (T * .85)); by = y0 + (y1 - y0) * p
+    if by < y1 - 4:
+        d.rectangle((x0, by, x1, y1), outline=WH + (230,), width=5, fill=(255, 255, 255, 14)); (d.rectangle((x0 + 18, max(by, y0 + 18), x1 - 18, y1 - 18), outline=(255, 255, 255, 90), width=2) if max(by, y0 + 18) < y1 - 18 else None)
+        sput(im, cached('ten', lambda: text_sprite('£10', 110, FB, WH)), (x0 + x1) / 2, (y0 + y1) / 2, 1., max(0, min(1, ((y0 + y1) / 2 - by) / 50)))
+        if p > 0: d.line([(x, by + math.sin(x * .25 + q * 22) * 7) for x in range(x0, x1 + 1, 14)], fill=ORG + (255,), width=6)
+    rng = random.Random(3)
+    for k in range(40):
+        b = rng.uniform(.3, T); age = q - b
+        if age < 0 or age > 1.2: continue
+        x = rng.uniform(x0, x1) + math.sin(age * 6 + k) * 20; y = y0 + (y1 - y0) * eo((b - .3) / (T * .85)) - age * 380; r = 5 * (1 - age / 1.2) + 2
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(ORG if age < .4 else PINK) + (int(230 * (1 - age / 1.2)),))
+    blobs(d, 785, 420 - 60 * p, .5 + .8 * p, PINK, 60 * p, seed=4)
+def lz1(im, d, q, T, i):                                   # too weak to say no
+    tw = wl(i, 4); k = eo((q - tw) / .25); cy = 260 + 330 * eo(q / T) + 90 * k
+    blobs(d, 540, cy, 1.9, PINK, 85, seed=9, n=9); ground(d)
+    f = fig2(d, 540, GY, 1.15, la=120 - 200 * k, ra=60 - 130 * k, crouch=.15 + .85 * k, lean=.35 * k, hdy=30 * k)
+    if q < tw:
+        bx, by = 540, f['head'][1] - 150; d.rounded_rectangle((bx - 110, by - 70, bx + 110, by + 70), 34, outline=WH + (240,), width=6); d.polygon([(bx - 20, by + 68), (bx + 10, by + 68), (bx - 10, by + 110)], fill=WH + (240,))
+        sput(im, cached('nob', lambda: text_sprite('NO', 96, FB, WH)), bx, by, 1. - .25 * eo((q - tw + .35) / .35), 1.)
+    else: burst(d, 540, f['head'][1] - 150, q - tw, 26, 5, 700, .6, WH, 900)
+def lz2(im, d, q, T, i):                                   # phone buzzes
+    on = q > .08 and (q % .5) < .3; jx = math.sin(q * 130) * 11 if on else 0; cx, cy = 540 + jx, 700
+    for k in range(4):
+        r = ((q - k * .5) % 2.) * 520
+        if q - k * .5 > 0: ring(d, 540, 700, 200 + r, WH, .5 * (1 - r / 1040), 4)
+    d.rounded_rectangle((cx - 190, cy - 360, cx + 190, cy + 360), 52, outline=WH + (255,), width=8, fill=(0, 0, 0, 255)); d.rounded_rectangle((cx - 50, cy - 340, cx + 50, cy - 318), 11, fill=WH + (200,))
+    for k in range(5):
+        tk = .15 + k * .3
+        if q < tk: continue
+        y = cy - 260 + k * 120; sl = 420 * (1 - eo((q - tk) / .18))
+        d.rounded_rectangle((cx - 165 + sl, y, cx + 165 + sl, y + 96), 18, outline=WH + (200,), width=3, fill=(255, 255, 255, 25))
+        d.ellipse((cx - 145 + sl, y + 22, cx - 93 + sl, y + 74), fill=PINK + (230,)); d.line((cx - 75 + sl, y + 36, cx + 120 + sl, y + 36), fill=WH + (200,), width=6); d.line((cx - 75 + sl, y + 62, cx + 60 + sl, y + 62), fill=(255, 255, 255, 120), width=6)
+    if on:
+        for sg in (-1, 1):
+            for k in range(3): r = 230 + k * 45; d.arc((cx - r, cy - r, cx + r, cy + r), (0 if sg > 0 else 180) - 18, (0 if sg > 0 else 180) + 18, fill=WH + (220 - 60 * k,), width=7)
+    ground(d)
+def lz3(im, d, q, T, i):                                   # trained dog on a leash, waiting for a biscuit
+    ground(d); c = WH + (255,); w = 9; bob = math.sin(q * 15) * 9 - 26 * eo((q - wl(i, 14) + .1) / .15)
+    shd = (370, GY - 150 + bob * .3); hip = (590, GY - 140)
+    d.line([shd, hip], fill=c, width=w)
+    for (bx, fx) in ((shd[0], -14), (shd[0], 26), (hip[0], -14), (hip[0], 26)):
+        st = math.sin(q * 15 + fx) * 8; d.line([(bx, shd[1] if bx == shd[0] else hip[1]), (bx + fx + st, GY)], fill=c, width=w)
+    hd = (300, GY - 215 + bob); d.line([shd, hd], fill=c, width=w); d.ellipse((hd[0] - 33, hd[1] - 33, hd[0] + 33, hd[1] + 33), fill=c)
+    wag = math.radians(55 + 38 * math.sin(q * 26)); d.line([hip, (hip[0] + 85 * math.cos(wag), hip[1] - 85 * math.sin(wag))], fill=c, width=7)
+    ring(d, shd[0] - 34, shd[1] - 32, 20, ORG, 1., 6)
+    vx, vy = 820, 330; d.rounded_rectangle((vx - 38, vy - 170, vx + 38, vy + 130), 24, outline=PINK + (255,), width=8, fill=PINK + (60,))
+    sw = math.sin(q * 3.1); d.line([(vx, vy + 130), (vx - 40 + sw * 25, vy + 330), (shd[0] - 34, shd[1] - 32)], fill=WH + (200,), width=4, joint='curve')
+    bx, by = 520 + sw * 60, 860; d.line([(vx - 38, vy + 40), (bx, by - 30)], fill=(255, 255, 255, 140), width=3)
+    d.rounded_rectangle((bx - 50, by - 30, bx + 50, by + 30), 12, outline=ORG + (255,), width=6, fill=ORG + (50,))
+    for dx, dy in ((-25, -8), (0, 8), (25, -8)): d.ellipse((bx + dx - 4, by + dy - 4, bx + dx + 4, by + dy + 4), fill=ORG + (255,))
+def lz4(im, d, q, T, i):                                   # coughing in the shower
+    for y in range(380, GY, 70): d.line((560, y, 1000, y), fill=(255, 255, 255, 22), width=2)
+    for x in range(560, 1001, 70): d.line((x, 380, x, GY), fill=(255, 255, 255, 22), width=2)
+    c = WH + (230,); d.line([(1000, 250), (700, 250), (700, 320)], fill=c, width=10, joint='curve'); d.chord((600, 300, 800, 400), 180, 360, fill=WH + (60,), outline=c, width=6)
+    rng = random.Random(8)
+    for k in range(70):
+        x0 = rng.uniform(615, 785); sp = rng.uniform(1300, 1800); y = 360 + ((rng.uniform(0, 900) + q * sp) % (GY - 360)); x = 700 + (x0 - 700) * (1 + (y - 360) / 700)
+        d.line((x, y, x, y + 34), fill=(200, 230, 255, 120), width=3)
+    ground(d); cs = [.22, .62, 1.0]; cg = sum(math.exp(-(q - t) / .12) for t in cs if q >= t)
+    f = fig2(d, 680, GY, 1.1, la=-150, ra=170, crouch=.25, lean=.55 + .15 * min(1, cg), hdy=12 * min(1, cg))
+    for t in cs:
+        u = q - t
+        if 0 <= u < .45:
+            hx, hy = f['head']
+            for k in range(3): r = 50 + k * 34 + u * 260; d.arc((hx - r, hy - r, hx + r, hy + r), 150, 210, fill=WH + (int(230 * (1 - u / .45)),), width=7)
+def lz5(im, d, q, T, i):                                   # hiding behind bins under a searchlight
+    src = (1080, 120); ang = math.radians(118 + 22 * math.sin(q * 3.0 + .4)); L = 1800
+    for half, al in ((7, 34), (4, 30)):
+        a1, a2 = ang - math.radians(half), ang + math.radians(half); La, Lb = (GY - src[1]) / math.sin(a1), (GY - src[1]) / math.sin(a2); d.polygon([src, (src[0] + La * math.cos(a1), GY), (src[0] + Lb * math.cos(a2), GY)], fill=(255, 255, 255, al))
+    ty = GY - 330; lx = src[0] + (ty - src[1]) / math.tan(ang); duck = 90 * max(0, 1 - abs(lx - 530) / 260)
+    ground(d); fig2(d, 530, GY + duck, 1.1, la=60, ra=120, crouch=.3)
+    for k in range(5):
+        age = (q + k * .4) % 2.
+        x = 560 + age * 40 + math.sin(age * 5) * 15; y = ty - 40 - age * 230; r = 14 + age * 30; d.ellipse((x - r, y - r, x + r, y + r), fill=PINK + (int(110 * (1 - age / 2)),))
+    for bx in (395, 665):
+        d.polygon([(bx - 120, ty), (bx + 120, ty), (bx + 104, GY - 26), (bx - 104, GY - 26)], fill=(0, 0, 0, 255), outline=WH + (240,), width=6)
+        d.rounded_rectangle((bx - 132, ty - 34, bx + 132, ty), 8, fill=(0, 0, 0, 255), outline=WH + (240,), width=6)
+        for dx in (-70, 70): ring(d, bx + dx, GY - 18, 18, WH, .9, 5)
+        for dx in (-50, 0, 50): d.line((bx + dx, ty + 40, bx + dx * .9, GY - 60), fill=(255, 255, 255, 70), width=4)
+def lz6(im, d, q, T, i):                                   # "just unwinding" with a growing nose
+    ground(d); c = WH + (230,); ty = GY - 170
+    d.rounded_rectangle((380, ty - 150, 820, ty - 120), 12, outline=c, width=5); d.rounded_rectangle((380, ty, 820, ty + 60), 12, outline=c, width=5)
+    for x in (360, 820): d.rounded_rectangle((x, ty - 70, x + 40, ty + 60), 12, outline=c, width=5)
+    hd = seated(d, 560, ty, 1.15, 255, -.1); d.line([(560 + 80, ty - 4), (560 + 95, GY)], fill=WH + (255,), width=9)
+    for x, sc in ((150, .75), (260, .7)): fig2(d, x, GY, sc, la=-100, ra=-80, lean=-.15 * eo((q - wl(i, 4)) / .4))
+    t4 = wl(i, 4); nl = 22 + 300 * eo((q - t4) / .9); y = hd[1] + 6; d.line([(hd[0] + 26, y), (hd[0] + 26 + nl, y + 6)], fill=WH + (255,), width=10)
+    if nl > 220: lf = eo((nl - 220) / 80); d.ellipse((hd[0] + 26 + nl * .8 - 20 * lf, y - 30 * lf, hd[0] + 26 + nl * .8 + 20 * lf, y), fill=MINT + (220,))
+    if q > t4 - .15:
+        a = eo((q - t4 + .15) / .15); bx, by = 520, 560; d.rounded_rectangle((bx - 250, by - 80, bx + 250, by + 80), 40, outline=WH + (int(240 * a),), width=6)
+        d.polygon([(bx + 20, by + 78), (bx + 60, by + 78), (bx + 30, by + 140)], fill=WH + (int(240 * a),))
+        sput(im, cached('unw', lambda: text_sprite('"just unwinding"', 54, FB, WH)), bx, by, 1., a)
+def lz7(im, d, q, T, i):                                   # chest like wet gravel
+    br = 1 + .035 * math.sin(q * 5); cx = 540; c = WH + (220,)
+    d.line((cx, 460, cx, 1080), fill=c, width=10)
+    for k in range(7):
+        y = 520 + k * 72; wd = (230 - k * 8) * br
+        for sg in (-1, 1): d.line([(cx, y), (cx + sg * wd * .75, y + 18), (cx + sg * wd, y + 90)], fill=c, width=8, joint='curve')
+    rng = random.Random(6)
+    for sg in (-1, 1):
+        lx, ly, rw, rh = cx + sg * 115 * br, 760, 95 * br, 230
+        d.ellipse((lx - rw, ly - rh, lx + rw, ly + rh), outline=GRAV + (200,), width=5)
+        for k in range(34):
+            a = rng.uniform(0, 2 * math.pi); rr = math.sqrt(rng.random()) * .85; x = lx + math.cos(a) * rw * rr + math.sin(q * 41 + k) * 3; y = ly + math.sin(a) * rh * rr + math.cos(q * 37 + k * 2) * 3
+            sz = rng.uniform(7, 14); pts = [(x + sz * math.cos(t + k), y + sz * .8 * math.sin(t + k)) for t in np.linspace(0, 2 * math.pi, 6)[:-1]]
+            d.polygon(pts, fill=GRAV + (230,))
+            if (k + int(q * 12)) % 9 == 0: d.ellipse((x - 3, y - 6, x + 3, y), fill=WH + (255,))
+    pts = []
+    for x in range(60, 1021, 12):
+        j = x // 12 + int(q * 40); n = math.sin(j * 1.7) * math.sin(j * .31) + .5 * math.sin(j * 4.1); env = .4 + .6 * abs(math.sin(q * 6 + x * .004))
+        pts.append((x, 1170 + n * 34 * env))
+    d.line(pts, fill=GRAV + (255,), width=4); ground(d)
+def lz8(im, d, q, T, i):                                   # the funniest part?
+    fl = 0. if q < .05 else (1. if q > .3 else (1. if int(q * 40) % 3 else .25))
+    d.polygon([(470, 0), (610, 0), (820, GY), (260, GY)], fill=(255, 255, 255, int(30 * fl))); d.ellipse((260, GY - 40, 820, GY + 40), fill=(255, 255, 255, int(45 * fl)))
+    ground(d); c = WH + (240,); d.line((460, GY, 540, GY - 10), fill=c, width=6); d.line((620, GY, 540, GY - 10), fill=c, width=6); d.line((540, GY - 10, 540, GY - 330), fill=c, width=6)
+    d.rounded_rectangle((520, GY - 400, 560, GY - 320), 18, outline=c, width=6, fill=WH + (80,))
+    fig2(d, 650, GY, 1.05, la=170, ra=40 + 30 * math.sin(q * 8), a=int(255 * max(.25, fl)))
+    if q < .3: y = -180 + 820 * (q / .3) ** 2
+    else: u = q - .3; y = 640 - abs(math.sin(u * 11)) * 150 * math.exp(-u * 5)
+    sput(im, cached('qm', lambda: text_sprite('?', 360, FB, ORG)), 290, y, 1., 1.)
+def lz9(im, d, q, T, i):                                   # can't even feel the buzz
+    cx, cy, R = 540, 960, 320; c = WH + (230,)
+    d.arc((cx - R, cy - R, cx + R, cy + R), 180, 360, fill=c, width=8); d.arc((cx - R + 24, cy - R + 24, cx + R - 24, cy + R - 24), 180, 215, fill=RED + (230,), width=16)
+    for k in range(11): a = math.radians(180 + k * 18); d.line((cx + (R - 40) * math.cos(a), cy + (R - 40) * math.sin(a), cx + (R - 10) * math.cos(a), cy + (R - 10) * math.sin(a)), fill=c, width=5)
+    sput(im, cached('bzl', lambda: text_sprite('B U Z Z', 50, FB, WH)), cx, cy - 110, 1., 1.)
+    tb = wl(i, 5); p = eo((q - tb + .25) / .45); ang = math.radians(310 - 120 * p + math.sin(q * 34) * 6 * (1 - p) + math.sin(q * 9) * 4 * p * math.exp(-(q - tb) * 3 if q > tb else 0))
+    d.line((cx, cy, cx + (R - 60) * math.cos(ang), cy + (R - 60) * math.sin(ang)), fill=RED + (255,), width=10); d.ellipse((cx - 22, cy - 22, cx + 22, cy + 22), fill=WH + (255,))
+    fl = 0 if q > tb else (1 if (int(q * 31) % 4) else .1) * (1 - q / max(tb, .1) * .6)
+    bolt = [(560, 300), (470, 470), (535, 470), (500, 610), (620, 410), (555, 410), (600, 300)]
+    if fl > 0: d.polygon(bolt, fill=ORG + (int(200 * fl),), outline=WH + (int(255 * fl),), width=5)
+    else: d.line(bolt + [bolt[0]], fill=(255, 255, 255, 50), width=3)
+    ground(d); fig2(d, 140, GY, .7, la=-95, ra=-85, lean=.5, hdy=12)
+def lz10(im, d, q, T, i):                                  # paying to stop the shakes for thirty seconds
+    ground(d); c = WH + (235,); mx = 700
+    d.line((mx, GY, mx, 860), fill=c, width=14); d.rounded_rectangle((mx - 150, 380, mx + 150, 860), 50, outline=c, width=8, fill=(0, 0, 0, 255))
+    d.rounded_rectangle((mx - 110, 430, mx + 110, 560), 14, outline=RED + (230,), width=5); secs = max(0, 30 - int(q / (T * .9) * 30))
+    sput(im, text_sprite(f'0:{secs:02d}', 80, MB, RED), mx, 495, 1., 1.); d.rounded_rectangle((mx - 40, 640, mx + 40, 656), 6, fill=WH + (255,))
+    sput(im, cached('poundm', lambda: text_sprite('£', 70, FB, WH)), mx, 760, 1., .8)
+    still = any(0 <= q - (.15 + k * .7 + .45) < .4 for k in range(4)); sh = 0 if still else math.sin(q * 55) * 9
+    f = fig2(d, 330 + sh, GY, 1.05, ra=20); hx, hy = f['hands'][1]
+    for k in range(4):
+        u = (q - (.15 + k * .7)) / .45
+        if 0 <= u <= 1: x = hx + (mx - hx) * u; y = hy + (648 - hy) * u - 260 * math.sin(math.pi * u); ring(d, x, y, 24, ORG, 1., 7)
+        if 1 < u < 1.6: burst(d, mx, 648, (u - 1) * .45, 10, 20 + k, 300, .3, ORG)
+def lz11(im, d, q, T, i):                                  # pull the inhaler out when the urge hits
+    ground(d); dr = eo((q - .05) / .18); f = fig2(d, 420, GY, 1.2, ra=-70 + 130 * dr, la=-115)
+    hx, hy = f['hands'][1]
+    if q > .12: device(d, hx + 6, hy - 12, 1.3, MINT)
+    if .05 < q < .4:
+        for k in range(6): a = math.radians(-70 + 130 * max(0, dr - .08 * k)); sh = f['sh']; d.line((sh[0] + 60 * math.cos(a), sh[1] - 60 * math.sin(a), sh[0] + 120 * math.cos(a), sh[1] - 120 * math.sin(a)), fill=MINT + (int(160 * (1 - k / 6)),), width=5)
+    burst(d, hx, hy - 12, q - .22, 22, 11, 700, .5, MINT)
+    th = wl(i, 7); r = (q - (th - .34)) * 1700
+    if r > 0:
+        for k in range(3):
+            rr = r - k * 70
+            if 0 < rr < 640: d.arc((1120 - rr, GY - 260 - rr, 1120 + rr, GY - 260 + rr), 135, 225, fill=RED + (int(255 * (1 - rr / 640)),), width=10)
+    hit = q - th; ra = 230 + 40 * eo(hit / .2) if hit > 0 else 230
+    ring(d, 420, GY - 180, ra, MINT, .25 + (.75 * math.exp(-hit / .3) if hit > 0 else 0), 6)
+    burst(d, 650, GY - 200, hit, 24, 12, 600, .55, RED, 600)
+def bez(p0, p1, p2, u): return ((1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0], (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1])
+def lz12(im, d, q, T, i):                                  # hijack the hand-to-mouth reflex
+    ground(d); f = fig2(d, 360, GY, 1.3, la=-110, ra=-60); hd = f['head']
+    p0, p1, p2 = (f['hands'][1][0] + 30, f['hands'][1][1]), (820, GY - 520), (hd[0] + 44, hd[1] + 8)
+    for k in range(26):
+        u = k / 25; x, y = bez(p0, p1, p2, u); d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=WH + (int(110 + 100 * (((k / 25) - q * 1.4) % 1 < .15)),))
+    ax, ay = bez(p0, p1, p2, .96); d.polygon([(p2[0], p2[1]), (ax + 10, ay - 26), (ax + 24, ay + 14)], fill=WH + (200,))
+    tk = .38
+    if q < tk: x, y = bez(p0, p1, p2, .45 * q / tk); rdev(d, x, y, 0, 1.3, PINK)
+    else:
+        u = q - tk; x0, y0 = bez(p0, p1, p2, .45); rdev(d, x0 + 900 * u, y0 - 700 * u + 1600 * u * u, u * 14, 1.3, PINK, int(255 * max(0, 1 - u / .8)))
+        burst(d, x0, y0, u, 24, 13, 650, .5, PINK); ring(d, x0, y0, 40 + u * 600, WH, 1 - u / .4, 6)
+        v = eo((q - tk - .05) / .9); x, y = bez(p0, p1, p2, v); rdev(d, x, y, 0, 1.3, MINT)
+        for k in range(1, 6): xx, yy = bez(p0, p1, p2, max(0, v - k * .04)); d.ellipse((xx - 9 + k, yy - 9 + k, xx + 9 - k, yy + 9 - k), fill=MINT + (int(160 * (1 - k / 6)),))
+def lz13(im, d, q, T, i):                                  # starve the nicotine out of your system
+    p = eo(q / (T * .85)); ground(d)
+    gl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((540 - 260, GY - 520, 540 + 260, GY + 20), fill=MINT + (int(55 * p),)); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(40)))
+    f = fig2(d, 540, GY, 1.5, la=-115, ra=-65)
+    segs = [(f['hip'], f['neck']), (f['sh'], f['hands'][0]), (f['sh'], f['hands'][1]), (f['hip'], (540 - 39, GY)), (f['hip'], (540 + 39, GY)), (f['head'], f['head'])]
+    rng = random.Random(14)
+    for k in range(110):
+        (a0, a1) = segs[k % len(segs)]; u = rng.random(); x = a0[0] + (a1[0] - a0[0]) * u + rng.uniform(-8, 8); y = a0[1] + (a1[1] - a0[1]) * u + rng.uniform(-8, 8)
+        if a0 == a1: x += rng.uniform(-24, 24); y += rng.uniform(-24, 24)
+        tk = rng.uniform(.05, T * .8); age = q - tk; sz = rng.uniform(5, 9)
+        if age > 0:
+            y += 1400 * age * age; x += math.sin(age * 9 + k) * 12
+            if y > GY: fa = 1 - (y - GY) / 160; y = GY + 4; x += (k % 7 - 3) * age * 40
+            else: fa = 1.
+            if fa <= 0: continue
+        else: fa = 1.; x += math.sin(q * 30 + k) * 2
+        d.ellipse((x - sz, y - sz, x + sz, y + sz), fill=RED + (int(240 * fa),))
+def lz14(im, d, q, T, i):                                  # throw the inhaler in the bin too
+    ground(d); bx = 790; c = WH + (240,); ty = GY - 290; tt = wl(i, 2); tl = wl(i, 7); tz = wl(i, 8)
+    lid = 0 if q < tt else (eo((q - tt) / .2) if q < tz else 1 - eo((q - tz) / .1))
+    if lid > .05: rdev(d, bx - 20, ty - 20, .5, 1.5, PINK)
+    if tt < q < tz + .02:
+        u = min(1, (q - tt) / (tl - tt + .05)); x = 300 + (bx - 300) * u; y = GY - 300 + (ty - 20 - GY + 300) * u - 560 * math.sin(math.pi * u)
+        for k in range(1, 8):
+            uu = max(0, u - k * .045); xx = 300 + (bx - 300) * uu; yy = GY - 300 + (ty - 20 - GY + 300) * uu - 560 * math.sin(math.pi * uu); d.ellipse((xx - 6, yy - 6, xx + 6, yy + 6), fill=MINT + (int(170 * (1 - k / 8)),))
+        rdev(d, x, y, u * 4 * math.pi, 1.5, MINT)
+    d.polygon([(bx - 130, ty), (bx + 130, ty), (bx + 110, GY), (bx - 110, GY)], fill=(0, 0, 0, 255), outline=c, width=7)
+    hx, hy = bx + 140, ty - 4; a = math.radians(180 + 80 * lid); d.line((hx, hy, hx + 285 * math.cos(a), hy - 285 * math.sin(a) * -1 if False else hy + 285 * math.sin(a)), fill=c, width=12)
+    d.line((bx + 60, GY - 4, bx + 110, GY - 30), fill=c, width=8)
+    burst(d, bx, ty, q - tz, 30, 15, 500, .6, (180, 180, 180), 400, 9); ring(d, bx, ty, (q - tz) * 900, MINT, 1 - (q - tz) / .35 if q > tz else 0, 6)
+    th = eo((q - tt + .2) / .25) if q < tt + .3 else 1.; cel = eo((q - tz) / .2)
+    f = fig2(d, 260, GY, 1.05, la=-110 + 230 * cel, ra=(200 - 150 * th) if cel == 0 else 50 + 10 * math.sin(q * 20))
+    if q < tt: device(d, f['hands'][1][0] + 6, f['hands'][1][1] - 10, 1., MINT)
+def lz15(im, d, q, T, i):                                  # no more leash: the chain snaps
+    ts = wl(i, 2); sn = q - ts; st = eo(sn / .3) if sn > 0 else 0
+    ground(d); f = fig2(d, 520, GY, 1.2, la=-115 + 60 * st, ra=-65 - 60 * st, lean=.4 * (1 - st), hdy=18 * (1 - st))
+    p0 = (f['neck'][0] + 10, f['neck'][1] - 4); p1 = (1000, 220); n = 16; ring(d, p0[0], p0[1] + 4, 22, ORG, 1., 6)
+    for k in range(n):
+        u = (k + .5) / n; x = p0[0] + (p1[0] - p0[0]) * u; y = p0[1] + (p1[1] - p0[1]) * u + 60 * math.sin(math.pi * u)
+        if sn > 0:
+            far = k - n / 2; v = 260 + 120 * abs(far) ** .5
+            if k >= n // 2: x += v * sn * .8; y -= v * sn * 1.3
+            else: x -= 140 * sn * (k / n); y += 1500 * sn * sn * (1 - k / n) - 200 * sn
+            if abs(far + .5) < 1.6: x += (far + .5) * 400 * sn; y += -300 * sn + 1800 * sn * sn
+        rx, ry = (26, 14) if k % 2 else (14, 22); d.ellipse((x - rx, y - ry, x + rx, y + ry), outline=WH + (230,), width=6)
+    mx, my = p0[0] + (p1[0] - p0[0]) * .5, p0[1] + (p1[1] - p0[1]) * .5 + 60
+    burst(d, mx, my, sn, 34, 16, 900, .55, ORG, 500, 6); ring(d, mx, my, max(0, sn) * 1300, WH, 1 - sn / .4 if sn > 0 else 0, 8)
+def lz16(im, d, q, T, i):                                  # no more coughing: one clean deep breath
+    ground(d); p = eo(q / T); f = fig2(d, 540, GY, 1.4, la=-140 + 20 * p, ra=-40 - 20 * p, hdy=-6 * p); hx, hy = f['head']
+    cx, cy = (f['neck'][0] + f['hip'][0]) / 2, (f['neck'][1] + f['hip'][1]) / 2; r = 55 + 30 * p; d.ellipse((cx - r * 1.1, cy - r, cx + r * 1.1, cy + r), outline=MINT + (int(200 * p),), width=5)
+    for k in range(6):
+        u = (q * .9 + k / 6) % 1; rr = 520 * (1 - u); ring(d, hx, hy, rr, MINT, .6 * u * (1 - u) * 4 * .5, 4)
+    rng = random.Random(17)
+    for k in range(40):
+        a = rng.uniform(0, 2 * math.pi); u = (q * rng.uniform(.5, .9) + rng.random()) % 1; dist = 600 * (1 - u)
+        x, y = hx + math.cos(a) * dist, hy + math.sin(a) * dist * .8; s = 3 + 3 * u; d.ellipse((x - s, y - s, x + s, y + s), fill=MINT + (int(200 * u),))
+    gl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse((540 - 380 * p, GY - 30, 540 + 380 * p, GY + 30), fill=MINT + (120,)); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(18)))
+def lz17(im, d, q, T, i):                                  # no more excuses: excuse cards shatter
+    ground(d); cards = [('STRESS', 190, 520), ('JUST ONE', 540, 420), ('UNWINDING', 890, 520)]
+    for k, (txt, cx, cy) in enumerate(cards):
+        tb = wl(i, k); u = q - tb; hw, hh = 160, 85
+        if u < 0:
+            fl = 1 + .06 * math.sin(q * 3 + k); d.rounded_rectangle((cx - hw, cy - hh, cx + hw, cy + hh), 14, outline=WH + (230,), width=5, fill=(255, 255, 255, 18))
+            spr = cached(('exc', txt), lambda txt=txt: text_sprite(txt, 46, FB, WH)); sput(im, spr, cx, cy, min(1., 280 / spr.width), 1.)
+        elif u < .9:
+            per = [(cx - hw + 2 * hw * t, cy - hh) for t in (0, .33, .66)] + [(cx + hw, cy - hh + 2 * hh * t) for t in (0, .5)] + [(cx + hw - 2 * hw * t, cy + hh) for t in (0, .33, .66)] + [(cx - hw, cy + hh - 2 * hh * t) for t in (0, .5)]
+            rng = random.Random(30 + k); ctr = (cx + rng.uniform(-30, 30), cy + rng.uniform(-20, 20))
+            for j in range(len(per)):
+                tri = [ctr, per[j], per[(j + 1) % len(per)]]; gx = sum(p[0] for p in tri) / 3; gy = sum(p[1] for p in tri) / 3
+                dx, dy = gx - cx, gy - cy; nrm = math.hypot(dx, dy) + 1e-3; sp = rng.uniform(500, 900); rot = rng.uniform(-8, 8) * u
+                ox, oy = dx / nrm * sp * u, dy / nrm * sp * u + 1400 * u * u; cr, sr = math.cos(rot), math.sin(rot)
+                pts = [(gx + ox + (px - gx) * cr - (py - gy) * sr, gy + oy + (px - gx) * sr + (py - gy) * cr) for px, py in tri]
+                d.polygon(pts, outline=WH + (int(230 * (1 - u / .9)),), width=3, fill=(255, 255, 255, int(40 * (1 - u / .9))))
+            ring(d, cx, cy, u * 700, WH, 1 - u / .3, 6)
+    s = .55 + .85 * eo(q / T); fig2(d, 540, GY, s, la=-115, ra=-65 + 10 * math.sin(q * 9))
+LZ = [lz0, lz1, lz2, lz3, lz4, lz5, lz6, lz7, lz8, lz9, lz10, lz11, lz12, lz13, lz14, lz15, lz16, lz17]
+LZ_ACC = [RED] * 11 + [(70, 240, 170)] * 7
+def keyword2(im, txt, q, acc):
+    ws = txt.split(); sprs = [cached(('kw2', w, j == len(ws) - 1, acc), lambda w=w, j=j: text_sprite(' '.join(w), 60, FB, acc if j == len(ws) - 1 else (235, 235, 235), pad=8)) for j, w in enumerate(ws)]
+    gap = 44; tot = sum(s.width for s in sprs) + gap * (len(ws) - 1); sc = min(1., 980 / tot); x = W / 2 - tot * sc / 2
+    for j, spr in enumerate(sprs):
+        st = .06 + j * .09; wx = x + spr.width * sc / 2; x += (spr.width + gap) * sc
+        if q < st: continue
+        u = (q - st) / .2; s = sc * (1 + .7 * (1 - eo(u))); sput(im, spr, wx, GY + 125 - 6 * (1 - eo(u)), s, eo((q - st) / .07))
+def dust(d, t):
+    rng = random.Random(99)
+    for k in range(55):
+        x = (rng.random() * W + t * rng.uniform(-14, 14)) % W; y = (rng.random() * H - t * rng.uniform(10, 34)) % H; r = rng.uniform(1.3, 3.2)
+        a = int(rng.uniform(25, 75) * (.6 + .4 * math.sin(t * rng.uniform(1, 3) + k))); d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, a))
+def impact(t):
+    v = 0.
+    for h, w in HITS:
+        if 0 <= t - h < .6: v += w * math.exp(-(t - h) / .13)
+    return min(1.4, v)
+
+SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8], 'scam': [ka0, ka1, ka2, ka3, ka4, ka5, ka6, ka7, ka8, ka9], 'runplace': [rp0, rp1, rp2, rp3, rp4, rp5, rp6, rp7, rp8, rp9, rp10], 'audition': [au0, au1, au2, au3, au4, au5, au6, au7, au8, au9, au10], 'leash': LZ}[NAME]
+FX2 = NAME in ('leash',)
 
 # ------------------------------------------------------------------ compose
 def glowify(lay):
@@ -752,9 +1064,20 @@ def frame(fi):
     else:
         i = scene_at(t); q = t - S0[i]; T = S0[i + 1] - S0[i]
         lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+        if FX2: dust(d, t)
         SCENES[i](lay, d, q, T, i)
-        keyword(lay, LN[i]['kw'], q)
+        if FX2: keyword2(lay, LN[i]['kw'], q, LZ_ACC[i])
+        else: keyword(lay, LN[i]['kw'], q)
         a = cached('bg', bg).copy() + glowify(lay)
+        if FX2:                                              # punch-in cut, impact zoom, camera shake, chromatic split, flash
+            im_ = impact(t); z = 1.05 + .06 * eo(q / T) + .06 * im_ + .14 * (1 - eo(q / .18)); sx = im_ * 20 * math.sin(t * 93.1); sy = im_ * 15 * math.cos(t * 71.3)
+            im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); cw, ch = W / z, H / z; cx, cy = W / 2 + sx, GY - 250 + sy
+            x0 = min(max(0, cx - cw / 2), W - cw); y0 = min(max(0, cy - ch / 2), H - ch)
+            a = np.asarray(im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch))).astype(np.float32)
+            k = int(round(im_ * 8 + 10 * max(0, 1 - q / .14)))
+            if k: a[..., 0] = np.roll(a[..., 0], k, axis=1); a[..., 2] = np.roll(a[..., 2], -k, axis=1)
+            a = a * (.35 + .65 * eo(q / .05)) + 255 * .22 * max(0, 1 - q / .08)
+            Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB').save(f'{OUT}/f{fi:04d}.jpg', quality=92); return fi
         z = 1 + .045 * min(1, q / T)                         # slow push-in per scene
         if z > 1.001:
             im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); cw, ch = W / z, H / z; cx, cy = W / 2, GY - 250
