@@ -121,4 +121,16 @@ VIDEOS = {
     L(None, None, "Quit what you're on, stop this after, and finally be free.", pause=.5, acc=[0, 4, 10]),
     L(None, None, 'Fix your f*cking life.', 'Fix your fucking life.', pause=0., acc=[0, 2, 3], emph=[2], big=True),
  ]),
+ 'lungs': dict(title='own your lungs', tint=(0, 0, 0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
+    L(None, None, 'Stop blaming your f*cking stress.', 'Stop blaming your fucking stress.', pause=.55, emph=[3], kw='STRESS'),
+    L(None, None, "You're not holding onto a vape because life is hard.", pause=.45, kw='LIFE IS HARD?'),
+    L(None, None, "You're holding onto it because you're scared of five minutes of discomfort.", pause=.6, kw='FIVE MINUTES'),
+    L(None, None, "Look at the money you've burned.", pause=.5, kw='THE MONEY'),
+    L(None, None, 'Look at your breathing on the stairs.', pause=.55, kw='THE STAIRS'),
+    L(None, None, 'Still gonna tell me you need it?', pause=.7, kw='NEED IT?', fx='clear'),
+    L(None, None, 'Use the bridge.', pause=.45, kw='THE BRIDGE'),
+    L(None, None, 'Cut the nicotine.', pause=.45, kw='CUT THE NICOTINE'),
+    L(None, None, 'Survive the urge.', pause=.55, kw='SURVIVE THE URGE'),
+    L(None, None, 'Then throw this away too and own your own f*cking lungs.', 'Then throw this away too and own your own fucking lungs.', pause=0., emph=[9], kw='YOUR LUNGS'),
+ ]),
 }
