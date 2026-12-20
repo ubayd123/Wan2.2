@@ -144,4 +144,16 @@ VIDEOS = {
     L(None, None, 'Use the bridge to get through the shakes and the noise.', pause=.55, kw='THE SHAKES AND THE NOISE'),
     L(None, None, 'Then put this down too and walk out completely free.', pause=0., kw='COMPLETELY FREE'),
  ]),
+ 'scam': dict(title='scam', tint=(0, 0, 0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
+    L(None, None, "You've got a dead battery in your hand and an entire breakdown in your chest over a blue razz gummy bear flavour that doesn't even exist.", pause=.55, kw='DEAD BATTERY'),
+    L(None, None, "You'll tear the couch apart,", pause=.12, kw='THE COUCH'),
+    L(None, None, 'beg a mate for a pull,', pause=.12, kw='BEG A MATE'),
+    L(None, None, 'or sit in your car staring at nothing', pause=.12, kw='STARING AT NOTHING'),
+    L(None, None, 'just to chase a buzz that lasts less than a minute.', pause=.55, kw='LESS THAN A MINUTE'),
+    L(None, None, "Then ten minutes later you're right back on edge, paying for the exact headache you just tried to fix.", pause=.55, kw='ON EDGE'),
+    L(None, None, "That's not a coping mechanism, that's a fucking scam with your name on it.", pause=.6, emph=[7], kw='A SCAM', fx='clear'),
+    L(None, None, 'Break the loop.', pause=.5, kw='BREAK THE LOOP'),
+    L(None, None, 'Use the bridge to get past the cravings and the static.', pause=.55, kw='THE CRAVINGS AND THE STATIC'),
+    L(None, None, 'Then drop this shit too and actually breathe on your own.', pause=0., emph=[3], kw='ON YOUR OWN'),
+ ]),
 }

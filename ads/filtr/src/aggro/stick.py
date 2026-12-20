@@ -304,7 +304,157 @@ def cc8(im, d, q, T, i):                                   # put it down, walk o
         if q < tp: device(d, hand[0] + 6, hand[1] - 10, 1., MINT)
     if q >= tp:
         k = q - tp; y = min(GY - 30, (GY - 190) + 600 * k * k); device(d, 340, y, 1., MINT, 200)
-SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8]}[NAME]
+
+# ================================================================== 'scam' scenes (all new visuals)
+BLUE = (90, 160, 255); YEL = (255, 225, 120)
+def battery(d, cx, cy, s, lvl_col, lvl, a=255):
+    w, h = 64 * s, 120 * s; c = WH + (a,)
+    d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 8 * s, outline=c, width=max(2, int(5 * s)))
+    d.rectangle((cx - w / 5, cy - h / 2 - 10 * s, cx + w / 5, cy - h / 2), fill=c)
+    if lvl > 0: d.rectangle((cx - w / 2 + 9 * s, cy + h / 2 - 9 * s - (h - 18 * s) * lvl, cx + w / 2 - 9 * s, cy + h / 2 - 9 * s), fill=lvl_col + (a,))
+def gummy(d, cx, cy, s, a):
+    c = BLUE + (int(255 * a),); f = BLUE + (int(70 * a),); w = max(2, int(4 * s))
+    for (x, y, rx, ry) in ((0, -95, 52, 48), (-40, -135, 18, 18), (40, -135, 18, 18), (0, 10, 62, 72), (-62, -10, 20, 26), (62, -10, 20, 26), (-34, 84, 24, 22), (34, 84, 24, 22)):
+        d.ellipse((cx + (x - rx) * s, cy + (y - ry) * s, cx + (x + rx) * s, cy + (y + ry) * s), outline=c, fill=f, width=w)
+def zig(d, x0, y0, x1, y1, n, amp, col, w, seed):
+    rng = random.Random(seed); pts = [(x0, y0)]
+    for k in range(1, n):
+        u = k / n; pts.append((x0 + (x1 - x0) * u + rng.uniform(-amp, amp), y0 + (y1 - y0) * u + rng.uniform(-amp, amp)))
+    pts.append((x1, y1)); d.line(pts, fill=col, width=w)
+def ka0(im, d, q, T, i):                                   # dead battery, breakdown, gummy bear that doesn't exist
+    ground(d); hand, neck, hip = figure(d, 380, GY, 1.1, 'hold')
+    blink = 1 if int(q * 4) % 2 == 0 else 0; battery(d, hand[0] + 30, hand[1] - 40, 1., RED, .12 * blink)
+    tc = wt(i, 14) - S0[i]
+    if q >= tc:
+        a = eo((q - tc) / .1); zig(d, neck[0] - 4, neck[1] + 20, hip[0] + 4, hip[1] - 10, 7, 16, RED + (int(255 * a),), 5, 4)
+    tb = wt(i, 17) - S0[i]; te = wt(i, 25) - S0[i]
+    if q >= tb:
+        a = eo((q - tb) / .25); bx, by = 760, 640 + math.sin(q * 3) * 14
+        if q < te: gummy(d, bx, by, 1., a)
+        else:
+            k = q - te; rng = random.Random(11)
+            gummy(d, bx, by, 1., max(0, 1 - k / .25))
+            for j in range(60):
+                ang = rng.uniform(0, 2 * math.pi); sp = rng.uniform(80, 340); x = bx + math.cos(ang) * sp * k + rng.uniform(-60, 60); y = by + math.sin(ang) * sp * k + rng.uniform(-90, 90) + 80 * k * k
+                r = rng.uniform(3, 7); d.ellipse((x - r, y - r, x + r, y + r), fill=BLUE + (int(220 * max(0, 1 - k / 1.0)),))
+def ka1(im, d, q, T, i):                                   # tear the couch apart
+    ground(d); c = WH + (220,)
+    d.rounded_rectangle((420, GY - 260, 900, GY - 140), 14, outline=c, width=5); d.rounded_rectangle((380, GY - 170, 940, GY - 70), 14, outline=c, width=5)
+    for x in (380, 900): d.rounded_rectangle((x, GY - 220, x + 40, GY - 70), 12, outline=c, width=5)
+    for x in (410, 900): d.line((x, GY - 70, x, GY), fill=c, width=6)
+    figure(d, 300, GY, 1., 'up', lean=.5)
+    for k in range(3):
+        st = .05 + k * .18; t0 = q - st; cx0 = 500 + k * 150
+        if t0 < 0: d.rounded_rectangle((cx0 - 65, GY - 165, cx0 + 65, GY - 120), 10, fill=(255, 255, 255, 40), outline=c, width=4); continue
+        vx = (-260, 120, 380)[k]; x = cx0 + vx * t0; y = GY - 140 - 1100 * t0 + 1400 * t0 * t0; ang = t0 * (5 + k * 2) * (1 if k % 2 else -1)
+        pts = [(-65, -22), (65, -22), (65, 22), (-65, 22)]; rp = [(x + px * math.cos(ang) - py * math.sin(ang), y + px * math.sin(ang) + py * math.cos(ang)) for px, py in pts]
+        d.polygon(rp, fill=(255, 255, 255, 40)); d.line(rp + [rp[0]], fill=c, width=4)
+def kneel(d, x, gy, s=1., reach=0.):
+    c = WH + (255,); w = max(2, int(9 * s))
+    knee = (x + 20 * s, gy - 4); hip = (x - 30 * s, gy - 95 * s); foot = (x - 90 * s, gy)
+    d.line([foot, knee], fill=c, width=w); d.line([hip, knee], fill=c, width=w)
+    neck = (x - 10 * s, gy - 200 * s); d.line([hip, neck], fill=c, width=w)
+    sh = (neck[0], neck[1] + 14 * s); d.line([sh, (sh[0] + (70 + 30 * reach) * s, sh[1] + (10 - 20 * reach) * s)], fill=c, width=w)
+    d.line([sh, (sh[0] + 20 * s, sh[1] + 80 * s)], fill=c, width=w)
+    r = 31 * s; hd = (neck[0] + 8 * s, neck[1] - 40 * s); d.ellipse((hd[0] - r, hd[1] - r, hd[0] + r, hd[1] + r), fill=c)
+def ka2(im, d, q, T, i):                                   # beg a mate for a pull
+    ground(d); hand, _, _ = figure(d, 720, GY, 1.05, 'hold'); device(d, hand[0] + 6, hand[1] - 10, 1.)
+    kneel(d, 400, GY, 1.05, .5 + .5 * math.sin(q * 6))
+    put(im, cached('please', lambda: text_sprite('please...', 40, MB, (200, 200, 200))), 380, GY - 330, 1., eo((q - .4) / .2))
+def ka3(im, d, q, T, i):                                   # staring at nothing through the windscreen
+    c = WH + (230,)
+    ws = [(170, 470), (910, 470), (1000, 1080), (80, 1080)]; d.line(ws + [ws[0]], fill=c, width=8)
+    d.line((60, 1080, 1020, 1080), fill=c, width=6)
+    sil = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sil)
+    sd.ellipse((540 - 85, 760 - 85, 540 + 85, 760 + 85), fill=(255, 255, 255, 60)); sd.chord((330, 860, 750, 1220), 180, 360, fill=(255, 255, 255, 60)); im.alpha_composite(sil)
+    d.arc((540 - 230, 1000, 540 + 230, 1460), 200, 340, fill=c, width=14)
+    rng = random.Random(2)
+    for j in range(40):
+        x = rng.uniform(190, 900); sp = rng.uniform(120, 260); y = 480 + (rng.uniform(0, 600) + q * sp) % 590; L = rng.uniform(12, 30)
+        d.line((x, y, x + 2, y + L), fill=(255, 255, 255, 110), width=3)
+def ka4(im, d, q, T, i):                                   # chasing a buzz that lasts less than a minute
+    ground(d); p = min(1., q / T); fx = 180 + 440 * p; figure(d, fx, GY, .95, 'up', lean=.5, walk=q * 16)
+    tm = wt(i, 10) - S0[i]; sx = fx + 240; sy = GY - 300 + math.sin(q * 9) * 30
+    a = 1. if q < tm else max(0, 1 - (q - tm) / .35); sz = 1. if q < tm else max(.05, 1 - (q - tm) / .35)
+    if a > 0:
+        fl = .6 + .4 * abs(math.sin(q * 31))
+        for k in range(8):
+            ang = k * math.pi / 4 + q * 3; L = (40 + 30 * (k % 2)) * sz * fl
+            d.line((sx, sy, sx + L * math.cos(ang), sy + L * math.sin(ang)), fill=YEL + (int(255 * a),), width=5)
+        d.ellipse((sx - 14 * sz, sy - 14 * sz, sx + 14 * sz, sy + 14 * sz), fill=YEL + (int(255 * a),))
+def ka5(im, d, q, T, i):                                   # back on edge, paying for the headache
+    ground(d); tipx, tipy = 430, GY - 520
+    d.polygon([(tipx - 46, GY), (tipx + 46, GY), (tipx, tipy)], outline=WH + (220,), fill=(255, 255, 255, 26))
+    wob = math.sin(q * 5.5) * .35; hand, neck, hip = figure(d, tipx, tipy, .8, 'up', lean=wob)
+    if int(q * 7) % 3 != 0:
+        for k, (dx, dy) in enumerate(((-90, -60), (80, -80), (-60, -150), (70, -170))):
+            hx, hy = neck[0] + dx, neck[1] + dy; zig(d, hx, hy - 30, hx + (12 if dx > 0 else -12), hy + 30, 3, 10, YEL + (230,), 5, k + int(q * 7))
+    tp = wt(i, 9) - S0[i]
+    if q >= tp:
+        k = q - tp; ln = min(520, 60 + k * 260); rx0, rx1, ry0 = 700, 1000, 300
+        d.rectangle((rx0, ry0, rx1, ry0 + ln), outline=WH + (220,), width=3, fill=(255, 255, 255, 22))
+        for j, row in enumerate(['RECEIPT', '--------', 'HEADACHE    £', 'HEADACHE    £', 'HEADACHE    £', 'ON EDGE     £']):
+            yy = ry0 + 40 + j * 70
+            if yy < ry0 + ln - 20: put(im, cached(('rc', j), lambda row=row: text_sprite(row, 30, MB, (230, 230, 230))), (rx0 + rx1) / 2, yy, 1., 1.)
+def ka6(im, d, q, T, i):                                   # a scam with your name on it
+    ground(d); cx, cy, cw, ch = 540, 720, 780, 470; c = WH + (230,)
+    d.rounded_rectangle((cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2), 24, outline=c, width=5, fill=(255, 255, 255, 14))
+    d.rectangle((cx - cw / 2 + 40, cy - 150, cx - cw / 2 + 260, cy + 130), outline=c, width=4)
+    hx = cx - cw / 2 + 150; d.ellipse((hx - 45, cy - 100, hx + 45, cy - 10), fill=c); d.chord((hx - 95, cy + 10, hx + 95, cy + 210), 180, 360, fill=c)
+    for j, row in enumerate(['NAME:  YOU', 'PLAN:  "COPING"', 'COST:  EVERYTHING']):
+        put(im, cached(('id', j), lambda row=row: text_sprite(row, 36, MB, (235, 235, 235))), cx + 120, cy - 110 + j * 90, 1., eo((q - .1 - j * .15) / .2))
+    ts = wt(i, 8) - S0[i]
+    if q >= ts:
+        k = q - ts; spr = cached('scamstamp', lambda: Cf.stamp_sprite('SCAM', 150, rot=-12, seed=4)); put(im, spr, cx + 40, cy + 40, 1 + 1.2 * (1 - eo(k / .1)), eo(k / .05))
+def ka7(im, d, q, T, i):                                   # break the loop
+    ground(d); cx, cy, R = 540, GY - 320, 320; tb = .12
+    ang = q * 7.5
+    if q < tb:
+        d.ellipse((cx - R, cy - R, cx + R, cy + R), outline=WH + (230,), width=10)
+        figure(d, cx, cy + R - 8, .7, 'down', walk=q * 20)
+    else:
+        k = q - tb
+        for j in range(10):
+            a0 = j * 36; mid = math.radians(a0 + 18); off = 520 * k; rot = k * (60 if j % 2 else -60)
+            ox, oy = cx + math.cos(mid) * off, cy + math.sin(mid) * off + 600 * k * k
+            d.arc((ox - R, oy - R, ox + R, oy + R), a0 + rot + 3, a0 + 33 + rot, fill=WH + (int(230 * max(0, 1 - k / 1.)),), width=10)
+        figure(d, cx + min(200, k * 400), GY, .9, 'down', walk=None if k > .5 else k * 18)
+def ka8(im, d, q, T, i):                                   # past the cravings and the static
+    ground(d); p = min(1., q / T); fx = 200 + 600 * p; LR = 270
+    glow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(glow).ellipse((fx - LR, GY - 170 - LR, fx + LR, GY - 170 + LR), fill=MINT + (40,)); im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40)))
+    rng = random.Random(9)
+    for j in range(11):
+        x = 60 + j * 96 + rng.uniform(-20, 20); dist = abs(x - fx); h = (200 + rng.uniform(0, 160)) * (eo((dist - LR * .5) / (LR * .6)))
+        sway = math.sin(q * 4 + j) * 20
+        if h > 8:
+            tip = (x + sway, GY - h); d.line((x, GY + 30, tip[0], tip[1]), fill=WH + (200,), width=7)
+            for fa in (-35, 0, 35):
+                aa = math.radians(-90 + fa); d.line((tip[0], tip[1], tip[0] + 26 * math.cos(aa), tip[1] + 26 * math.sin(aa)), fill=WH + (200,), width=5)
+    hand, _, _ = figure(d, fx, GY, .95, 'hold', walk=q * 9); device(d, hand[0] + 6, hand[1] - 10, 1., MINT)
+    rs = random.Random(int(q * 20))
+    for j in range(70):
+        x = rs.uniform(0, W); y = rs.uniform(250, GY - 450)
+        if math.hypot(x - fx, y - (GY - 170)) < LR + 40: continue
+        d.line((x, y, x + rs.uniform(8, 30), y), fill=(255, 255, 255, int(rs.uniform(40, 120))), width=3)
+def ka9(im, d, q, T, i):                                   # drop it, breathe on your own, sunrise
+    td = wt(i, 1) - S0[i]; tb = wt(i, 7) - S0[i]
+    if q >= tb:
+        k = q - tb; r = 230 * eo(k / 1.2); sun = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sun); sx = 790
+        sd.ellipse((sx - r * 1.5, GY - r * 1.5, sx + r * 1.5, GY + r * 1.5), fill=(255, 190, 110, 14)); sd.pieslice((sx - r, GY - r, sx + r, GY + r), 180, 360, fill=(255, 190, 110, 95))
+        im.alpha_composite(sun.filter(ImageFilter.GaussianBlur(3)))
+    ground(d); s = 1.1 + .1 * eo((q - tb) / .8)
+    hand, neck, hip = figure(d, 380, GY, s, 'hold' if q < td else 'down')
+    if q < td: device(d, hand[0] + 6, hand[1] - 10, 1.1, MINT)
+    else:
+        k = q - td; y = min(GY - 30, hand[1] - 10 + 1500 * k * k); device(d, hand[0] + 6, y, 1.1, MINT, int(255 * max(.35, 1 - k)))
+    if q >= tb:
+        k = q - tb
+        for sg in (-1, 1):
+            for j in range(4):
+                ph = (k * 1.2 + j * .25) % 1.
+                pts = [(380 + sg * (300 - 250 * u), neck[1] - 30 - 120 * math.sin(u * math.pi) * (1 - j * .15) + 40 * j) for u in np.linspace(0, ph, 16)]
+                if len(pts) > 1: d.line(pts, fill=(255, 255, 255, int(150 * (1 - ph))), width=3)
+SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8], 'scam': [ka0, ka1, ka2, ka3, ka4, ka5, ka6, ka7, ka8, ka9]}[NAME]
 
 # ------------------------------------------------------------------ compose
 def glowify(lay):
