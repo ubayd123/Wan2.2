@@ -1,0 +1,6 @@
+s2|1other, tiny figure from behind, standing in foamy surf, beach, huge sparkling turquoise waves, blazing golden sunset, orange pink clouds, deep blue starry sky, distant sailing ship
+s3|1other, tiny caped figure from behind, cliff edge, overlooking vast glowing neon city at night, red tower, enormous glowing crescent moon, deep blue sky, stars
+s4|1other, tiny figure from behind, sitting on rope swing, big tree, grassy hill, night, gigantic bright colorful milky way galaxy, fireflies, glowing teal blue sky
+s5|1other, tiny figure from behind, walking on train tracks in glowing blue ocean water, giant luminous water dragon in night sky, golden fireflies, sparkling waves
+s7|1other, tiny figure from behind, long wooden pier, calm golden lake, sunset, huge orange yellow autumn maple trees, falling golden leaves, glittering reflections
+s8|1other, tiny figure from behind, mountain peak above sea of clouds, green purple aurora, huge colorful galaxy, shooting stars, glowing teal light
