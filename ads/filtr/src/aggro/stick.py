@@ -1020,6 +1020,7 @@ def lz17(im, d, q, T, i):                                  # no more excuses: ex
 LZ = [lz0, lz1, lz2, lz3, lz4, lz5, lz6, lz7, lz8, lz9, lz10, lz11, lz12, lz13, lz14, lz15, lz16, lz17]
 LZ_ACC = [RED] * 11 + [(70, 240, 170)] * 7
 def keyword2(im, txt, q, acc):
+    if not txt.strip(): return
     ws = txt.split(); sprs = [cached(('kw2', w, j == len(ws) - 1, acc), lambda w=w, j=j: text_sprite(' '.join(w), 60, FB, acc if j == len(ws) - 1 else (235, 235, 235), pad=8)) for j, w in enumerate(ws)]
     gap = 44; tot = sum(s.width for s in sprs) + gap * (len(ws) - 1); sc = min(1., 980 / tot); x = W / 2 - tot * sc / 2
     for j, spr in enumerate(sprs):
