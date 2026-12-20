@@ -9,6 +9,7 @@ import cf as Cf
 from cf import (W, H, FPS, F, FB, ease, OFF, MINT, RED, GREYL, MB, MXB, text_sprite, glow_sprite, put, cached, header2, pill, glitch, grain)
 from cfg import VIDEOS
 NAME = sys.argv[1]; D = f'{HERE}/{NAME}'; OUT = f'{D}/frames'
+PLAIN = VIDEOS[NAME].get('plain', False)
 VJ = json.load(open(f'{D}/voice.json')); LN = VJ['lines']; TINT = np.array(VIDEOS[NAME]['tint'], np.float32)
 T_END = LN[-1]['v_end'] + .35; END = T_END + 3.0; N = int(round(END * FPS))
 HITS = [(l['v_start'], 1.) for l in LN] + [(l['v_words'][j]['s'], .9) for l in LN for j in l.get('emph', [])] + [(T_END, 1.3)] + ([(l['l_start'], .8) for l in LN] if NAME == 'countdown' else [])
@@ -22,6 +23,7 @@ def bg_static():
     a = TINT * np.clip(1.5 - 1.7 * r, .25, 1.35)[..., None]
     if NAME == 'paths':
         left = xx < W / 2; a = np.where(left[..., None], a * np.array([1.5, .7, .7]), a * np.array([.75, 1.25, 1.15]))
+    if PLAIN: return a
     s = np.zeros((H, 1, 1), np.float32); s[::6] = 1; return a - s * 3
 YY = np.arange(H, dtype=np.float32)[:, None, None]
 def crack_layer():
@@ -75,10 +77,10 @@ def frame(i):
     t = i / FPS
     if t >= T_END:
         k = t - T_END; a = np.asarray(end_card(t).convert('RGB')).astype(np.float32)
-        fla = max(0., 1 - k / .22) ** 1.5; a = a * (1 - fla) + 255 * fla + GR[i % 6] * .7
+        fla = max(0., 1 - k / .22) ** 1.5; a = a * (1 - fla) + 255 * fla + (0 if PLAIN else GR[i % 6] * .7)
     else:
         li = line_at(t)
-        a = cached('bg', bg_static).copy() + 8 * np.exp(-((YY - ((t * 300) % (H + 400) - 200)) / 90) ** 2)
+        a = cached('bg', bg_static).copy() + (0 if PLAIN else 8 * np.exp(-((YY - ((t * 300) % (H + 400) - 200)) / 90) ** 2))
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB').convert('RGBA'); d = ImageDraw.Draw(im)
         if NAME == 'paths': d.line((W / 2, 0, W / 2, H), fill=(255, 255, 255, 90), width=3)
         if li is not None and CR0 is not None and li >= CR0 and (CR1 is None or li < CR1):
@@ -117,8 +119,8 @@ def frame(i):
         if li is not None:
             st = LN[li]['l_start'] if LN[li]['label'] else LN[li]['v_start']; k = t - st + .05
             if 0 <= k < 2.5 / FPS and li > 0: a = glitch(a, i)
-        if t < .2: fla = .7 * (1 - t / .2) ** 1.6; a = a * (1 - fla) + 255 * fla
-        a += GR[i % 6]
+        if t < .2 and not PLAIN: fla = .7 * (1 - t / .2) ** 1.6; a = a * (1 - fla) + 255 * fla
+        if not PLAIN: a += GR[i % 6]
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB').save(f'{OUT}/f{i:04d}.jpg', quality=92)
     return i
 def cues():
