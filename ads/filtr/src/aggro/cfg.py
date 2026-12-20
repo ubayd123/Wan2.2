@@ -318,6 +318,18 @@ VIDEOS = {
     L(None, None, 'Then bin the inhaler too', pause=0.1, kw='BIN IT TOO'),
     L(None, None, 'and take your life back.', pause=0.0, kw='LIFE BACK'),
  ]),
+ 'usb': dict(title='usb stick', sol=6, tint=(14,4,4), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
+    L(None, None, 'Stop', pause=0.35, kw='', sp='Stop!', cut=0.5),
+    L(None, None, 'sucking on a USB stick like a toddler.', pause=0.5, kw='USB STICK'),
+    L(None, None, "You\u2019re paying a corporation to rent your lungs", pause=0.1, kw='RENT YOUR LUNGS', sp="You're paying a corporation to rent your lungs"),
+    L(None, None, 'and fry your nervous system,', pause=0.1, kw='FRY'),
+    L(None, None, 'and you call that stress relief?', pause=0.45, kw='STRESS RELIEF'),
+    L(None, None, 'Weak.', pause=0.55, kw='WEAK', speed=1.0),
+    L(None, None, 'Throw the coil out.', pause=0.45, kw='THROW IT OUT'),
+    L(None, None, 'Grab filttr,', pause=0.1, kw='FILTTR', sp='Grab filter,'),
+    L(None, None, 'take a real puff,', pause=0.1, kw='REAL PUFF'),
+    L(None, None, 'and take back control of your own head.', pause=0.0, kw='CONTROL'),
+ ]),
  'leash': dict(title='no more leash', tint=(0,0,0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
     L(None,None,"You've spent ten pounds on a strawberry-flavoured cloud", pause=.12, kw='TEN POUNDS'),
     L(None,None,"and you're still too weak to say no to it.", pause=.55, emph=[4], kw='TOO WEAK'),
@@ -352,3 +364,5 @@ VIDEOS = {
     L(None, None, 'End the audition.', pause=0., kw='END THE AUDITION'),
  ]),
 }
+for _b in ('lastone', 'wallet', 'sleep', 'voice'):
+    _c = VIDEOS[_b]; VIDEOS['s_' + _b] = dict(_c, tint=(14, 4, 4), plain=True, sol=_c.get('sol', 0) + 1, lines=[L(None, None, 'STOP.', pause=0.5, kw='', sp='Stop!', cut=0.5)] + list(_c['lines']))
