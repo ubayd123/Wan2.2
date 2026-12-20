@@ -156,4 +156,17 @@ VIDEOS = {
     L(None, None, 'Use the bridge to get past the cravings and the static.', pause=.55, kw='THE CRAVINGS AND THE STATIC'),
     L(None, None, 'Then drop this shit too and actually breathe on your own.', pause=0., emph=[3], kw='ON YOUR OWN'),
  ]),
+ 'runplace': dict(title='run the place', tint=(0, 0, 0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
+    L(None, None, "Nobody respects a man who can't sit through a thirty-minute meeting without sweating for a smoke break.", pause=.55, kw='THIRTY-MINUTE MEETING'),
+    L(None, None, "You're literally planning your entire day around where you can disappear to next,", pause=.12, kw='DISAPPEAR TO NEXT'),
+    L(None, None, 'like some desperate side-character in your own life.', pause=.55, kw='SIDE-CHARACTER'),
+    L(None, None, 'Look at the sheer amount of energy you waste', pause=.12, kw='ENERGY'),
+    L(None, None, "checking your pockets, timing your trips, and sneaking hits when nobody's looking.", pause=.55, kw="WHEN NOBODY'S LOOKING"),
+    L(None, None, "You're exhausted, you're irritable,", pause=.12, kw='EXHAUSTED'),
+    L(None, None, "and you're still defending the thing that's draining you dry.", pause=.6, kw='DRAINING YOU DRY'),
+    L(None, None, 'Stop making room for it.', pause=.55, kw='STOP MAKING ROOM', fx='clear'),
+    L(None, None, 'Use the inhaler to kill the urge while you starve the addiction out,', pause=.12, kw='STARVE IT OUT'),
+    L(None, None, 'then leave it behind and keep walking.', pause=.55, kw='KEEP WALKING'),
+    L(None, None, 'Start showing up like you actually run the place.', pause=0., kw='RUN THE PLACE'),
+ ]),
 }
