@@ -34,6 +34,9 @@ for name in sys.argv[1:]:
         else:
             print('  !! fallback', name, ln['text'], [x[0] for x in ws])
             L_ = np.cumsum([0] + [len(c) + 1 for c in cw]); L_ = L_ / L_[-1] * (v1 - v0); vw = [dict(w=c, s=round(v0 + L_[j], 3)) for j, c in enumerate(cw)]
+        for j in ln.get('emph', []):                       # punch the swear words: +5 dB with short ramps
+            i0 = int((vw[j]['s'] - v0 - .02) * sr); i1 = int(((vw[j + 1]['s'] - v0) if j + 1 < len(vw) else (v1 - v0)) * sr)
+            g = np.ones(len(va)); g[max(0, i0):i1] = 1.8; g = np.convolve(g, np.ones(240) / 240, 'same'); va *= g
         out.append(dict(ln, l_start=round(l0, 3), l_end=round(l1, 3), v_start=round(v0, 3), v_end=round(v1, 3), v_words=vw))
         t = v1 + ln['pause'] * PM
     V = np.zeros(int((t + .5) * sr))

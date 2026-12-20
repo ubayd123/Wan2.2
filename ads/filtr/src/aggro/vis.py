@@ -11,7 +11,7 @@ from cfg import VIDEOS
 NAME = sys.argv[1]; D = f'{HERE}/{NAME}'; OUT = f'{D}/frames'
 VJ = json.load(open(f'{D}/voice.json')); LN = VJ['lines']; TINT = np.array(VIDEOS[NAME]['tint'], np.float32)
 T_END = LN[-1]['v_end'] + .35; END = T_END + 3.0; N = int(round(END * FPS))
-HITS = [(l['v_start'], 1.) for l in LN] + [(T_END, 1.3)] + ([(l['l_start'], .8) for l in LN] if NAME == 'countdown' else [])
+HITS = [(l['v_start'], 1.) for l in LN] + [(l['v_words'][j]['s'], .9) for l in LN for j in l.get('emph', [])] + [(T_END, 1.3)] + ([(l['l_start'], .8) for l in LN] if NAME == 'countdown' else [])
 def line_at(t):
     cur = None
     for i, l in enumerate(LN):
@@ -59,6 +59,7 @@ def layout(i):
     Cf._C[key] = out; return out
 def end_card(t):
     im = cached('end', Cf.end_static).copy(); k = t - T_END
+    if VIDEOS[NAME].get('endcard') == 'exit': header2(im, k - .2, disclaimer=False); pill(im, k - .75, 'ZERO NICOTINE. ZERO SMOKE.', cy=600); return im
     header2(im, k - .2); pill(im, k - .75, 'KEEP THE HABIT. LOSE THE NICOTINE.'); return im
 def shake(t):
     dx = dy = 0.
@@ -100,7 +101,7 @@ def frame(i):
                 else:
                     cx = W * .25 if l.get('side') == 'L' else W * .75
                     put(im, text_sprite(l['label'], 92, MXB, RED if l.get('side') == 'L' else MINT), cx, 760, 1 + .4 * (1 - ease(q / .12)), ease(q / .06))
-            acc_col = MINT if l.get('side') == 'R' else RED
+            acc_col = tuple(l['acol']) if l.get('acol') else (MINT if l.get('side') == 'R' else RED)
             if NAME == 'paths' and l.get('side') == 'R':                      # keep the left path on screen, dimmed
                 LL = layout(li - 1); ytop = min(o[2] for o in LL) - LL[0][3] * .55
                 for w, cx, cy, size, s, acc in LL: put(im, text_sprite(w, size, FB, RED if acc else OFF, pad=8), cx, cy, 1., .28)
