@@ -1037,8 +1037,12 @@ def impact(t):
         if 0 <= t - h < .6: v += w * math.exp(-(t - h) / .13)
     return min(1.4, v)
 
-SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8], 'scam': [ka0, ka1, ka2, ka3, ka4, ka5, ka6, ka7, ka8, ka9], 'runplace': [rp0, rp1, rp2, rp3, rp4, rp5, rp6, rp7, rp8, rp9, rp10], 'audition': [au0, au1, au2, au3, au4, au5, au6, au7, au8, au9, au10], 'leash': LZ}[NAME]
+SCENES = {'lungs': SC_LUNGS, 'chain': [cc0, cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8], 'scam': [ka0, ka1, ka2, ka3, ka4, ka5, ka6, ka7, ka8, ka9], 'runplace': [rp0, rp1, rp2, rp3, rp4, rp5, rp6, rp7, rp8, rp9, rp10], 'audition': [au0, au1, au2, au3, au4, au5, au6, au7, au8, au9, au10], 'leash': LZ}.get(NAME)
 FX2 = NAME in ('leash',)
+_EXT = f'{HERE}/sc_{NAME}.py'
+if os.path.exists(_EXT):
+    exec(open(_EXT).read()); SCENES = SC; FX2 = True
+    _sol = VIDEOS[NAME]['sol']; LZ_ACC = [RED] * _sol + [(70, 240, 170)] * (len(LN) - _sol)
 
 # ------------------------------------------------------------------ compose
 def glowify(lay):
