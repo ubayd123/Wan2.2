@@ -27,14 +27,14 @@ def sweep(f0, f1, d, curve=1.):
 # ------------------------------------------------------------------ voice: punchy, gritty, dry
 v, vsr = sf.read(f'{D}/voice.wav')
 v = resample_poly(v, 147, 80)[:N]; v = np.pad(v, (0, N - len(v)))
-v = hpf(v, 85); v = v + (.0 if NAME == 'stop' else .18) * bp(v, 2500, 5000)
-if NAME == 'stop': v = lpf(v, 9000, 2) + .12 * bp(v, 180, 450)        # darker, close-mic like the reference
+v = hpf(v, 85); v = v + (.0 if NAME in ('stop', 'wakeup') else .18) * bp(v, 2500, 5000)
+if NAME in ('stop', 'wakeup'): v = lpf(v, 9000, 2) + .12 * bp(v, 180, 450)        # darker, close-mic like the reference
 env = np.abs(v); a_, r_ = math.exp(-1 / (.003 * SR)), math.exp(-1 / (.09 * SR)); e = np.zeros(N); s = 0.
 for i in range(N):
     x = env[i]; s = a_ * s + (1 - a_) * x if x > s else r_ * s + (1 - r_) * x; e[i] = s
 thr = .09; g = np.where(e > thr, (thr / np.maximum(e, 1e-9)) ** (1 - 1 / 4.5), 1.)
 v = v * g; v /= np.abs(v).max() / .85
-DRV = 2.2 if NAME == 'stop' else 2.0
+DRV = 2.2 if NAME in ('stop', 'wakeup') else 2.0
 v = np.tanh(DRV * v) / np.tanh(DRV * .85) * .85
 room = rng.standard_normal(int(.4 * SR)) * np.exp(-tt(.4) / .07)
 v = v + .04 * fftconvolve(v, lpf(room, 4000))[:N] / np.abs(room).sum() * 40
@@ -98,7 +98,7 @@ add(SCORE, br * .45, T_END); add(SCORE, kick(1.2), T_END); add(SCORE, sub(A1 / 2
 
 
 # ------------------------------------------------------------------ STOP: hard phonk/drill beat, 145 bpm
-if NAME == 'stop':
+if NAME in ('stop', 'wakeup'):
     B = 60 / 145; s16 = B / 4; g0 = ST[1] - .02; brk0 = ST[4] - .02; brk1 = ST[5] - .02
     G1 = 49.0
     def k808(f, d, g=1.):
@@ -190,7 +190,7 @@ def verb(x, sec=1.8, wet=.25, seed=3):
     r = lpf(r, 4500); r[:int(.01 * SR)] = 0; r /= np.sqrt((r ** 2).sum())
     return x + wet * fftconvolve(x, r)[:N]
 def norm(x, pk): return x / max(1e-9, np.abs(x).max()) * pk
-MUS = norm(verb(SCORE * (1 - .6 * duck), 1.6, .3), .5) if NAME != 'stop' else norm(verb(SCORE * (1 - .38 * duck), .9, .12), .62)
+MUS = norm(verb(SCORE * (1 - .6 * duck), 1.6, .3), .5) if NAME not in ('stop', 'wakeup') else norm(verb(SCORE * (1 - .38 * duck), .9, .12), .62)
 FXS = norm(verb(FX, 1.2, .2, 5), .8)
 VOX = v
 A = VOX * .95 + MUS + FXS
