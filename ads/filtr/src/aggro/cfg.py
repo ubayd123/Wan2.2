@@ -340,6 +340,16 @@ VIDEOS = {
     L(None, None, 'shut your mouth,', pause=0.1, kw=''),
     L(None, None, 'and let your brain actually stand down.', pause=0.0, kw=''),
  ]),
+ 'morning': dict(title='morning', sol=3, tint=(14,4,4), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, split=True, lines=[
+    L(None, None, 'First thing in the morning', pause=0.1, kw=''),
+    L(None, None, "and your hand\u2019s already hunting for smoke?", pause=0.45, kw='', sp="and your hand's already hunting for smoke?"),
+    L(None, None, 'Pathetic.', pause=0.55, kw=''),
+    L(None, None, 'Earn your momentum.', pause=0.5, kw=''),
+    L(None, None, 'Ditch the ash,', pause=0.1, kw=''),
+    L(None, None, 'puff filttr,', pause=0.1, kw='', sp='puff filter,'),
+    L(None, None, 'snap your focus on,', pause=0.1, kw=''),
+    L(None, None, 'and attack the day like someone who actually respects themselves.', pause=0.0, kw=''),
+ ]),
  'leash': dict(title='no more leash', tint=(0,0,0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
     L(None,None,"You've spent ten pounds on a strawberry-flavoured cloud", pause=.12, kw='TEN POUNDS'),
     L(None,None,"and you're still too weak to say no to it.", pause=.55, emph=[4], kw='TOO WEAK'),
