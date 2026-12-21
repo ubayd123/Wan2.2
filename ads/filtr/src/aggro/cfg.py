@@ -330,6 +330,16 @@ VIDEOS = {
     L(None, None, 'take a real puff,', pause=0.1, kw='REAL PUFF'),
     L(None, None, 'and take back control of your own head.', pause=0.0, kw='CONTROL'),
  ]),
+ 'midnight': dict(title='midnight', sol=4, tint=(14,4,4), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, split=True, lines=[
+    L(None, None, 'Lying awake hitting a plastic stick at midnight', pause=0.1, kw=''),
+    L(None, None, 'is rock-bottom discipline.', pause=0.5, kw=''),
+    L(None, None, "You\u2019re not unwinding;", pause=0.25, kw='', sp="You're not unwinding."),
+    L(None, None, "you\u2019re feeding a cage.", pause=0.5, kw='', sp="You're feeding a cage."),
+    L(None, None, 'Kill the device.', pause=0.45, kw=''),
+    L(None, None, 'Puff filttr,', pause=0.1, kw='', sp='Puff filter,'),
+    L(None, None, 'shut your mouth,', pause=0.1, kw=''),
+    L(None, None, 'and let your brain actually stand down.', pause=0.0, kw=''),
+ ]),
  'leash': dict(title='no more leash', tint=(0,0,0), speed=1.15, voice='D', pause_mul=.85, endcard='exit', plain=True, lines=[
     L(None,None,"You've spent ten pounds on a strawberry-flavoured cloud", pause=.12, kw='TEN POUNDS'),
     L(None,None,"and you're still too weak to say no to it.", pause=.55, emph=[4], kw='TOO WEAK'),

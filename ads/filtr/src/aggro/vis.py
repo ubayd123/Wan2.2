@@ -9,7 +9,7 @@ import cf as Cf
 from cf import (W, H, FPS, F, FB, ease, OFF, MINT, RED, GREYL, MB, MXB, text_sprite, glow_sprite, put, cached, header2, pill, glitch, grain)
 from cfg import VIDEOS
 NAME = sys.argv[1]; D = f'{HERE}/{NAME}'; OUT = f'{D}/frames'
-PLAIN = VIDEOS[NAME].get('plain', False)
+PLAIN = VIDEOS[NAME].get('plain', False); SPLIT = VIDEOS[NAME].get('split', False)
 VJ = json.load(open(f'{D}/voice.json')); LN = VJ['lines']; TINT = np.array(VIDEOS[NAME]['tint'], np.float32)
 T_END = LN[-1]['v_end'] + .35; END = T_END + 3.0; N = int(round(END * FPS))
 HITS = [(l['v_start'], 1.) for l in LN] + [(l['v_words'][j]['s'], .9) for l in LN for j in l.get('emph', [])] + [(T_END, 1.3)] + ([(l['l_start'], .8) for l in LN] if NAME == 'countdown' else [])
@@ -19,7 +19,7 @@ def line_at(t):
         if t >= (l['l_start'] if l['label'] else l['v_start']) - .05: cur = i
     return cur
 def bg_static():
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W / 2) / W, (yy - H * .45) / H * 1.1)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W / 2) / W, (yy - (320 if SPLIT else H * .45)) / H * (2.2 if SPLIT else 1.1))
     a = TINT * np.clip(1.5 - 1.7 * r, .25, 1.35)[..., None]
     if NAME == 'paths':
         left = xx < W / 2; a = np.where(left[..., None], a * np.array([1.5, .7, .7]), a * np.array([.75, 1.25, 1.15]))
@@ -44,7 +44,7 @@ def layout(i):
     if key in Cf._C: return Cf._C[key]
     l = LN[i]; words = [w['w'] for w in l['v_words']]; side = l.get('side', 'C')
     mw = 460 if side in 'LR' else 920; cx0 = {'C': W / 2, 'L': W * .25, 'R': W * .75}[side]
-    cy0 = {'countdown': 1230, 'rules': 1000}.get(NAME, 960) if side == 'C' else 1000
+    cy0 = (320 if SPLIT else {'countdown': 1230, 'rules': 1000}.get(NAME, 960)) if side == 'C' else 1000
     up = [w.upper() for w in words]
     for size in range((300 if l.get('big') else 170) if side == 'C' else 124, 50, -6):
         f = F(size, FB); sp = f.getlength(' '); lines = [[]]; wid = 0
