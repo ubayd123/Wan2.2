@@ -9,6 +9,7 @@ _ld = P(K, np.log([2.2, 3.0, 5.4, 14., 33., 46., 66., 150., 190., 215., 700.])) 
 _el = P(K, [27, 26, 25, 24, 22, 20, 17, 12, 9, 8, 4]); _az = P(K, [-62, -50, -40, -32, -26, -20, -16, -8, -3, 0, 4])
 _ax = P(K, [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 31.]); _az_ = P(K, [.45, .45, .6, 1.8, 3.4, 3.2, -1., -15., -21, -24., -14.])
 def camera(t, shot=1):
+    if t > 13.2: u = min(1., (t - 13.2) / 2.4); t = 13.2 + 2.4 * (u + u * u - u ** 3)                 # glide to a stop
     d = math.exp(float(_ld(t))); e, a = math.radians(float(_el(t))), math.radians(float(_az(t))); aim = np.array([float(_ax(t)), 0, float(_az_(t))])
     pos = aim + d * np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)]); vf = 52 - 22 * ss((t - 5.5) / 5)
     return dict(pos=tuple(pos), aim=tuple(aim), vfov=vf, focus=(0, -3 * ss((t - 4) / 3), -1.5 * ss((t - 4) / 3)) if t < 13 else (31 * ss((t - 13) / 2), 0, -40), fstop=0)

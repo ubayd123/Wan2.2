@@ -38,7 +38,7 @@ def fade_(im, fn, a):
     if a < 1: lay.putalpha(lay.split()[3].point(lambda v: int(v * a)))
     im.alpha_composite(lay)
 def shot(t, i):
-    a = plate(t, i); a = smoke(bloom(a) if t < OFF + .6 else a, t); im = Image.fromarray(grade(a.astype(np.float32), i)).convert('RGBA'); out = lambda e: 1 - ease((t - e) / .3)
+    a = plate(t, i); a = smoke(bloom(a) if t < OFF + .6 else a, t); w = ease((t - OFF - .25) / .35) * (1 - ease((t - 15.35) / .4)); a = a * (1 - .86 * w * (1 - np.clip((K.YY - 330) / 170, 0, 1)))[..., None] if w > 0 else a; im = Image.fromarray(grade(a.astype(np.float32), i)).convert('RGBA'); out = lambda e: 1 - ease((t - e) / .3)
     if t >= T3:
         small(im, 'Stay for 10 seconds', Y1, T3, t, .12)
         if t >= T3 + .55: big(im, [('and let me ', None), ('explain.', ACC)], Y2, T3 + .55, t)
