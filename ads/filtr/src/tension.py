@@ -8,7 +8,8 @@ W, H, FPS = 1080, 1920, 30
 VAR = sys.argv[1] if len(sys.argv) > 1 else 'energy'
 BODY = np.array((.86, .40, .10) if VAR == 'energy' else (.50, .16, .80), np.float32)
 ACC = (255, 120, 40) if VAR == 'energy' else (190, 110, 255)
-T1, T2, TEND = 7.6, 15.4, 18.4
+T1, T2, TEND = 7.6, 15.4, 28.4
+TX = 25.4
 T3 = 12.2
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 L = np.array([-.45, -.55, .70]); L /= np.linalg.norm(L); Hh = L + np.array([0, 0, 1.]); Hh /= np.linalg.norm(Hh)
@@ -111,8 +112,55 @@ def shot2(t, i):
         shadow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); shadow.paste((0, 0, 0, 190), mask=sh.split()[3]); im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(9))); im.alpha_composite(sh)
     return im.convert('RGB')
 
+OR, PU = (255, 120, 40), (190, 110, 255)
+SCREENS = [  # (start, lines[(text, size, colour)], scene)
+    (0.0, [('This is filttr.', 92, None)], 'one'),
+    (2.0, [('A herbal aroma inhaler.', 64, None), ('Zero nicotine. Zero smoke.', 50, OR)], 'one'),
+    (4.0, [('You puff it like you\'re used to.', 58, None), ('Same hand-to-mouth habit.', 50, None), ('Just plant aromas.', 50, OR)], 'tilt'),
+    (6.0, [('ENERGY', 84, OR), ('to lock in.', 50, None), ('CALM', 84, PU), ('to switch off.', 50, None)], 'two'),
+    (8.0, [('Use it to get off nicotine.', 62, None), ('Then bin it too.', 62, OR)], 'two_dim'),
+]
+def bg3(glows):
+    key = ('bg3',) + tuple(glows)
+    if key not in Cf._C:
+        a = np.zeros((H, W, 3), np.float32) + .02
+        for (gx, gy, c, r) in glows: a += np.exp(-(((XX - gx) / r) ** 2 + ((YY - gy) / (r * 1.6)) ** 2))[..., None] * np.array(c, np.float32) / 255 * .55
+        Cf._C[key] = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
+    return Cf._C[key].copy()
+def txt(im, text, x, y, size, col, a):
+    f = F(size, FB); sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).text((x, y), text, font=f, fill=(0, 0, 0, int(210 * a)), anchor='mm')
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9))); ImageDraw.Draw(im).text((x, y), text, font=f, fill=(col or (255, 255, 255)) + (int(255 * a),), anchor='mm')
+def shot3(t, i):
+    k = t - T2; idx = max(j for j, s_ in enumerate(SCREENS) if s_[0] <= k); st, lines, sc = SCREENS[idx]; q = k - st
+    pen_e = 'pen_energy.png' if VAR == 'energy' else 'pen_calm.png'; c1 = OR if VAR == 'energy' else PU
+    if sc in ('one', 'tilt'):
+        im = bg3([(540, 1180, c1, 380)]); h = 980 + 40 * k / 10; p = Cf.pen(pen_e, int(h))
+        if sc == 'tilt': p = p.rotate(-14 * ease(q / .5), resample=Image.BICUBIC, expand=True)
+        y0 = 1720 - p.height + int(8 * math.sin(k * 2)); im.alpha_composite(p, (540 - p.width // 2, y0))
+        ty = 330
+    else:
+        im = bg3([(330, 1180, OR, 300), (750, 1180, PU, 300)])
+        for fn, x in (('pen_energy.png', 330), ('pen_calm.png', 750)):
+            p = Cf.pen(fn, 900); im.alpha_composite(p, (x - p.width // 2, 1700 - p.height + int(8 * math.sin(k * 2 + x))))
+        ty = 330
+        if sc == 'two_dim':
+            d = Image.new('RGBA', (W, H), (0, 0, 0, int(120 * ease(q / .3)))); im.alpha_composite(d)
+    if sc == 'two':                                            # labels over each pen
+        for j, (text, size, col) in enumerate(lines):
+            a = ease((q - .12 * j) / .15); x = 330 if j < 2 else 750; y = 560 + (j % 2) * 90
+            if a > 0: txt(im, text, x, y, size, col, a)
+    else:
+        y = ty
+        for j, (text, size, col) in enumerate(lines):
+            a = ease((q - .25 * j) / .15)
+            if a > 0: txt(im, text, 540, y + (1 - a) * 20, size, col, a)
+            y += size + 40
+    fl = max(0., 1 - q / .12) ** 2 * (.6 if idx else 1.)       # white flash on each cut
+    if fl > 0: im.alpha_composite(Image.new('RGBA', (W, H), (255, 255, 255, int(255 * fl))))
+    return im.convert('RGB')
+
 def endcard(t):
-    im = cached('end', Cf.end_static).copy(); k = t - T2
+    im = cached('end', Cf.end_static).copy(); k = t - TX
     header2(im, k - .2, disclaimer=False); pill(im, k - .75, 'ZERO NICOTINE. ZERO SMOKE.', cy=600)
     a = np.asarray(im.convert('RGB')).astype(np.float32); fl = max(0., 1 - k / .2) ** 1.5; a = a * (1 - fl) + 255 * fl
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
@@ -122,10 +170,10 @@ if __name__ == '__main__':
     only = [float(x) for x in sys.argv[2:]]
     if only:
         for x in only:
-            t = x; im = shot1(t, 0) if t < T1 else shot2(t, 0) if t < T2 else endcard(t); im.save(f'tf_{x}.png')
+            t = x; im = shot1(t, 0) if t < T1 else shot2(t, 0) if t < T2 else shot3(t, 0) if t < TX else endcard(t); im.save(f'tf_{x}.png')
         sys.exit()
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
     for i in range(N):
-        t = i / FPS; im = shot1(t, i) if t < T1 else shot2(t, i) if t < T2 else endcard(t)
+        t = i / FPS; im = shot1(t, i) if t < T1 else shot2(t, i) if t < T2 else shot3(t, i) if t < TX else endcard(t)
         p.stdin.write(np.asarray(im.convert('RGB')).tobytes())
     p.stdin.close(); p.wait(); print('done', out)
