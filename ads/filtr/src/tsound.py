@@ -1,7 +1,7 @@
 import sys, math, numpy as np
 from scipy.io import wavfile
 from scipy.signal import lfilter, fftconvolve
-SR = 48000; T1, T2, TEND = 7.6, 13.2, 16.2; rng = np.random.default_rng(4)
+SR = 48000; T1, T2, TEND = 7.6, 15.4, 18.4; T3 = 12.2; rng = np.random.default_rng(4)
 n = int(TEND * SR); t = np.arange(n) / SR; x = np.zeros(n)
 def lp(s, fc): a = math.exp(-2 * math.pi * fc / SR); return lfilter([1 - a], [1, -a], s)
 def at(t0, sig, g=1.):
@@ -21,8 +21,10 @@ for k0, nw, dq in ((T1 + .05, 5, .07), (T1 + 2.3, 4, .16)):
     for q in range(nw): tl = np.arange(int(.04 * SR)) / SR; at(k0 + q * dq, rng.standard_normal(len(tl)) * np.exp(-tl * 160) * .25)
 at(8.0, np.sin(2 * np.pi * 1320 * np.arange(int(.5 * SR)) / SR) * np.exp(-np.arange(int(.5 * SR)) / SR * 8) * .25)
 k = 9.0
-while k < T2:                                                  # counter ticks
+while k < T3:                                                  # counter ticks
     tl = np.arange(int(.03 * SR)) / SR; at(k, np.sin(2 * np.pi * 2400 * tl) * np.exp(-tl * 200) * .08); k += .1
+tl = np.arange(int(.6 * SR)) / SR; at(T3 + .55, np.sin(2 * np.pi * (55 + 90 * np.exp(-tl * 25)) * tl) * np.exp(-tl * 7) * .9)
+for q in range(4): tl = np.arange(int(.04 * SR)) / SR; at(T3 + q * .12, rng.standard_normal(len(tl)) * np.exp(-tl * 160) * .25)
 tl = np.arange(int(2.5 * SR)) / SR; at(T2, np.sin(2 * np.pi * (50 + 40 * np.exp(-tl * 12)) * tl) * np.exp(-tl * 2.5) * 1.1 + lp(rng.standard_normal(len(tl)), 2500) * np.exp(-tl * 7) * .6)
 for f0, d0 in ((523.25, 0), (659.25, .08), (783.99, .16), (1046.5, .24)):
     tl = np.arange(int(2.2 * SR)) / SR; at(T2 + .1 + d0, np.sin(2 * np.pi * f0 * tl) * np.exp(-tl * 1.8) * .12)

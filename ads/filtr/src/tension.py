@@ -8,7 +8,8 @@ W, H, FPS = 1080, 1920, 30
 VAR = sys.argv[1] if len(sys.argv) > 1 else 'energy'
 BODY = np.array((.86, .40, .10) if VAR == 'energy' else (.50, .16, .80), np.float32)
 ACC = (255, 120, 40) if VAR == 'energy' else (190, 110, 255)
-T1, T2, TEND = 7.6, 13.2, 16.2
+T1, T2, TEND = 7.6, 15.4, 18.4
+T3 = 12.2
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 L = np.array([-.45, -.55, .70]); L /= np.linalg.norm(L); Hh = L + np.array([0, 0, 1.]); Hh /= np.linalg.norm(Hh)
 def ease(x): x = min(1., max(0., x)); return x * x * (3 - 2 * x)
@@ -90,6 +91,14 @@ def shot2(t, i):
     words = l1.split(); n = min(len(words), int(max(0, k - .05) / .07) + 1) if k > .05 else 0
     first = k < 2.3
     if first and n: put(' '.join(words[:n]), 1040, 50, (255, 255, 255))
+    if T3 <= t:
+        w3 = 'Stay for 10 seconds'.split(); m = min(len(w3), int((t - T3) / .12) + 1); put(' '.join(w3[:m]), 1040, 50, (255, 255, 255))
+        if t >= T3 + .55:
+            f = F(96, FB); a1, a2 = 'and let me ', 'explain.'; x0 = 540 - (f.getlength(a1) + f.getlength(a2)) / 2; pop = 1 + .25 * max(0, 1 - (t - T3 - .55) / .12)
+            sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh); sd.text((x0, 1135), a1, font=f, fill=(255, 255, 255, 255), anchor='lm'); sd.text((x0 + f.getlength(a1), 1135), a2, font=f, fill=ACC + (255,), anchor='lm')
+            if pop > 1: sh = sh.resize((int(W * pop), int(H * pop))).crop((int((W * pop - W) / 2), int((1135 * pop - 1135)), int((W * pop - W) / 2) + W, int((1135 * pop - 1135)) + H))
+            shadow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); shadow.paste((0, 0, 0, 190), mask=sh.split()[3]); im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(9))); im.alpha_composite(sh)
+        return im.convert('RGB')
     if k >= 2.3:
         w2 = "And you're still watching.".split(); m = min(len(w2), int((k - 2.3) / .16) + 1); put(' '.join(w2[:m]), 1040, 50, (255, 255, 255))
     if t >= 8.0:
