@@ -128,13 +128,14 @@ if BASE in ('stop', 'wakeup', 'exitplan', 'hostage', 'coward', 'lungs', 'chain',
         if brk0 <= t16 < brk1: continue
         pos = k % 16; bar = k // 16
         hv = .28 if pos % 2 == 0 else .18
-        add(SC, hat(hv, .03), t16)
+        _clr = V2 and any(-.03 < t16 - s_ < .07 for s_ in ST)
+        if not _clr: add(SC, hat(hv, .03), t16)
         if pos in (14, 15) and bar % 2 == 1:                 # triplet roll into the next bar
             for r in range(3): add(SC, hat(.2, .02), t16 + r * s16 / 3)
         if pos in kpat or (pos == 3 and bar % 2 == 1):
             nxt = min([p for p in list(kpat) + [16] if p > pos]); d = (nxt - pos) * s16
             add(SC, k808(G1 * (2 ** (-2 / 12) if bar % 4 == 3 and pos == 10 else 1), max(d, .2) * 1.05, .9), t16); add(SC, punch(.7), t16)
-        if pos in (4, 12): add(SC, clap(.75), t16)
+        if pos in (4, 12) and not _clr: add(SC, clap(.75), t16)
         if pos % 2 == 0: add(SC, bell(196 * 2 ** (riff[(pos // 2)] / 12) * (1 if bar % 2 == 0 else 1), .3, .16), t16)
     # break: everything drops, reverse swell into the slam on "Keep the habit"
     d_b = brk1 - brk0

@@ -45,7 +45,7 @@ for name in sys.argv[1:]:
     lines = cfg['lines']; groups = [[]]
     for i, ln in enumerate(lines):
         groups[-1].append(i)
-        if re.search(r'[.?!]["\u201d]?$', ln['text'].strip()) and i < len(lines) - 1: groups.append([])
+        if (re.search(r'[.?!]["\u201d]?$', ln['text'].strip()) or ln.get('cut')) and i < len(lines) - 1: groups.append([])
     t = .05; clips = []; out = [None] * len(lines); sr = 24000; g0 = None
     for gi, g in enumerate(groups):
         parts = []

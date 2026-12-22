@@ -1,0 +1,31 @@
+import sys, math, numpy as np
+from scipy.io import wavfile
+from scipy.signal import lfilter, fftconvolve
+SR = 48000; T1, T2, TEND = 7.6, 13.2, 16.2; rng = np.random.default_rng(4)
+n = int(TEND * SR); t = np.arange(n) / SR; x = np.zeros(n)
+def lp(s, fc): a = math.exp(-2 * math.pi * fc / SR); return lfilter([1 - a], [1, -a], s)
+def at(t0, sig, g=1.):
+    i = int(t0 * SR); j = min(n, i + len(sig)); x[i:j] += sig[:j - i] * g
+u = np.clip(t / T1, 0, 1); pre = t < T1
+saw = sum(np.sin(2 * np.pi * 55 * k * t) / k for k in range(1, 12)); x += pre * (lp(saw, 220) * (1 - u ** 2) + lp(saw, 1600) * u ** 2) * (.25 + .5 * u) * .6
+x += pre * np.sin(2 * np.pi * np.cumsum(740 + 260 * u ** 3) / SR) * (.04 + .12 * u ** 2) * (1 + .3 * np.sin(2 * np.pi * (5 + 9 * u) * t))
+bt = .3
+while bt < T1 - .1:                                            # heartbeat that speeds up
+    rate = 62 + 70 * (bt / T1) ** 2; tl = np.arange(int(.35 * SR)) / SR
+    th = np.sin(2 * np.pi * (48 + 30 * np.exp(-tl * 30)) * tl) * np.exp(-tl * 14); at(bt, th, .9); at(bt + .16, th, .55); bt += 60 / rate
+x += pre * lp(rng.standard_normal(n), 6000) * u ** 4 * .25         # air riser into the cut
+tl = np.arange(int(1.2 * SR)) / SR; at(T1, np.sin(2 * np.pi * (60 * np.exp(-tl * 2)) * tl) * np.exp(-tl * 3) * .9)   # sub drop at the cut
+at(T1, lp(rng.standard_normal(int(.4 * SR)), 1200) * np.exp(-np.arange(int(.4 * SR)) / SR * 9) * .5)
+post = (t >= T1) & (t < T2); x += post * np.sin(2 * np.pi * 110 * t) * .05 * (1 + .5 * np.sin(2 * np.pi * .5 * t))   # quiet room tone
+for k0, nw, dq in ((T1 + .05, 5, .07), (T1 + 2.3, 4, .16)):
+    for q in range(nw): tl = np.arange(int(.04 * SR)) / SR; at(k0 + q * dq, rng.standard_normal(len(tl)) * np.exp(-tl * 160) * .25)
+at(8.0, np.sin(2 * np.pi * 1320 * np.arange(int(.5 * SR)) / SR) * np.exp(-np.arange(int(.5 * SR)) / SR * 8) * .25)
+k = 9.0
+while k < T2:                                                  # counter ticks
+    tl = np.arange(int(.03 * SR)) / SR; at(k, np.sin(2 * np.pi * 2400 * tl) * np.exp(-tl * 200) * .08); k += .1
+tl = np.arange(int(2.5 * SR)) / SR; at(T2, np.sin(2 * np.pi * (50 + 40 * np.exp(-tl * 12)) * tl) * np.exp(-tl * 2.5) * 1.1 + lp(rng.standard_normal(len(tl)), 2500) * np.exp(-tl * 7) * .6)
+for f0, d0 in ((523.25, 0), (659.25, .08), (783.99, .16), (1046.5, .24)):
+    tl = np.arange(int(2.2 * SR)) / SR; at(T2 + .1 + d0, np.sin(2 * np.pi * f0 * tl) * np.exp(-tl * 1.8) * .12)
+m = int(1.8 * SR); ir = rng.standard_normal(m) * np.exp(-np.arange(m) / SR * 3); ir = lp(ir, 5000); x = x + .3 * fftconvolve(x, ir)[:n] / np.abs(ir).sum() * 25
+x[-int(.3 * SR):] *= np.linspace(1, 0, int(.3 * SR)); x = x / np.abs(x).max() * .9
+wavfile.write(sys.argv[1], SR, np.stack([x, x], 1).astype(np.float32))

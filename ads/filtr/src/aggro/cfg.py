@@ -404,3 +404,8 @@ for _b in ('lastone', 'wallet', 'sleep', 'voice'):
 
 for _n, _v in (('a', 'D2'), ('b', 'E'), ('c', 'M')):
     VIDEOS['motion_' + _n] = dict(VIDEOS['motion'], base='motion', v2=True, voice2=_v)
+for _n in ('pathetic', 'usb', 'midnight', 'morning', 'motion'): VIDEOS[_n].update(v2=True, voice2='D2')
+for _n in ('midnight', 'morning', 'motion'):
+    _c = VIDEOS[_n]; _c['split'] = False; _c['sol'] = _c.get('sol', 0) + 1
+    _c['lines'] = [L(None, None, 'STOP.', pause=0.5, kw='', sp='Stop!', cut=0.5)] + list(_c['lines'])
+_m = VIDEOS['motion']['lines']; _m[:2] = [L(None, None, 'Stop', pause=0.35, kw='', sp='Stop!', cut=0.5), dict(_m[1], text='throwing your money in the bin', sp='throwing your money in the bin')]
