@@ -118,7 +118,7 @@ SCREENS = [  # (start, lines[(text, size, colour)], scene)
     (2.0, [('A herbal aroma inhaler.', 64, None), ('Zero nicotine. Zero smoke.', 50, OR)], 'one'),
     (4.0, [('You puff it like you\'re used to.', 58, None), ('Same hand-to-mouth habit.', 50, None), ('Just plant aromas.', 50, OR)], 'tilt'),
     (6.0, [('ENERGY', 84, OR), ('to lock in.', 50, None), ('CALM', 84, PU), ('to switch off.', 50, None)], 'two'),
-    (8.0, [('Use it to get off nicotine.', 62, None), ('Then bin it too.', 62, OR)], 'two_dim'),
+    (8.0, [('No nicotine.', 78, None), ('Nothing to get hooked on.', 58, OR)], 'plain'),
 ]
 def bg3(glows):
     key = ('bg3',) + tuple(glows)
